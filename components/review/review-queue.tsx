@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Lot, lotStatus } from "@/components/lot";
+import { houseHref } from "@/lib/format";
+import { decideAction } from "@/lib/server/actions";
+import { ReviewCard } from "./review-card";
+import { isOpen, type Ranges, type ReviewHouse } from "./types";
+
+type Props = { houses: ReviewHouse[]; start: string | null; ranges: Ranges };
+type Saved = { house: ReviewHouse; text: string; rejected: boolean };
+
+const MOST_SQUARES = 80;
+
+/** One house at a time. The order stays the same while a person works, and skipped houses come round again. */
+export function ReviewQueue({ houses, start, ranges }: Props) {
+  const [order, setOrder] = useState(() => houses.map((house) => house.key));
+  const [pointer, setPointer] = useState(start);
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const [problem, setProblem] = useState("");
+
+  const added = houses.filter((house) => !order.includes(house.key)).map((house) => house.key);
+  if (added.length > 0) setOrder([...order, ...added]);
+
+  const byKey = new Map(houses.map((house) => [house.key, house]));
+  const line = order.flatMap((key) => byKey.get(key) ?? []);
+  const from = Math.max(0, line.findIndex((house) => house.key === pointer));
+  const nextOpen = (index: number) => [...line.slice(index), ...line.slice(0, index)].find(isOpen);
+  const house = nextOpen(from);
+  if (!house) return null;
+
+  const position = line.indexOf(house);
+  const decided = line.filter((other) => !isOpen(other)).length;
+
+  function skip() {
+    setSaved(null);
+    setPointer(nextOpen(position + 1)?.key ?? null);
+  }
+
+  async function bringBack(rejected: ReviewHouse) {
+    const failed = await decideAction({ action: "restore", houseKey: rejected.key, rowIds: rejected.rowIds });
+    setProblem(failed?.message ?? "");
+    if (failed) return;
+    setSaved(null);
+    setPointer(rejected.key);
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <h1 className="text-2xl sm:text-3xl">House {position + 1} of {line.length}</h1>
+          <p className="text-muted">{decided} decided</p>
+        </div>
+        {line.length <= MOST_SQUARES && (
+          <div aria-hidden className="flex flex-wrap gap-1.5">
+            {line.map((other) => (
+              <span key={other.key} className={`flex rounded-[3px] outline-offset-2 outline-ink ${other === house ? "outline-2" : ""}`}>
+                <Lot status={lotStatus(other)} className="size-4 sm:size-5" />
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div role="status" className="empty:hidden">
+        {saved && (
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 rounded-md bg-ground px-4 py-1">
+            <p>{saved.text}</p>
+            {saved.rejected
+              ? <button className="link min-h-11 cursor-pointer" onClick={() => bringBack(saved.house)}>Bring it back</button>
+              : <Link className="link flex min-h-11 items-center" href={houseHref(saved.house.key)}>Change it</Link>}
+          </div>
+        )}
+      </div>
+      <p role="alert" className="error">{problem}</p>
+
+      <ReviewCard key={`${house.key}:${house.questions[0].field}`} house={house} ranges={ranges} onSkip={skip}
+        canSkip={line.filter(isOpen).length > 1}
+        onSaved={(text, rejected) => { setPointer(house.key); setSaved({ house, text, rejected }); }} />
+    </div>
+  );
+}
