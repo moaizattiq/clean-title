@@ -1,6 +1,6 @@
 import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { ColumnMatches, RawRow } from "@/lib/rules/read-csv";
-import type { Decision, Stats } from "@/lib/rules/types";
+import type { Decision, Field, Stats } from "@/lib/rules/types";
 
 // Row-level security is on with no policies, so the browser can never read these tables directly.
 // Only our server can, and every query there is filtered by user.
@@ -10,9 +10,14 @@ export const imports = pgTable("imports", {
   userId: uuid("user_id").notNull(),
   fileName: text("file_name").notNull(),
   fingerprint: text().notNull(),
+  /** Headings in the order they came. */
+  headings: jsonb().$type<string[]>().notNull().default([]),
   matches: jsonb().$type<ColumnMatches>().notNull(),
-  status: text({ enum: ["preview", "accepted", "undone"] }).notNull().default("preview"),
-  stats: jsonb().$type<Stats>().notNull(),
+  /** What the AI helper guessed for headings we did not know. Null means "not sure". */
+  suggestions: jsonb().$type<Record<string, Field | null>>().notNull().default({}),
+  /** "matching" waits for a person to check the headings. Nothing is scored until then. */
+  status: text({ enum: ["matching", "preview", "accepted", "undone"] }).notNull().default("preview"),
+  stats: jsonb().$type<Stats>(),
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   acceptedAt: timestamp("accepted_at", { withTimezone: true }),

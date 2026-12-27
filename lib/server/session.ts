@@ -26,7 +26,7 @@ export async function getUser(): Promise<User | null> {
   const { data } = await (await getSupabase()).auth.getClaims();
   if (!data) return null;
   const name = (await cookies()).get(NAME_COOKIE)?.value.trim().slice(0, 40);
-  return { id: data.claims.sub, name: name || "Unnamed reviewer" };
+  return { id: data.claims.sub, name: name || "Unnamed reviewer", isDemo: data.claims.is_anonymous === true };
 }
 
 export async function requireUser(): Promise<User> {

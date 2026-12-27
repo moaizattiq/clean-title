@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { importSampleAction } from "@/app/actions";
+import { importSampleAction } from "@/lib/server/actions";
 
 export function SampleButton() {
   const [state, action, pending] = useActionState(importSampleAction, null);

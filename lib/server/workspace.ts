@@ -5,13 +5,13 @@ import * as schema from "@/db/schema";
 import { buildHouses } from "@/lib/rules/build-houses";
 import { checkAnswer } from "@/lib/rules/check-decision";
 import type { RowOrigin } from "@/lib/rules/export-csv";
-import { MAX_BYTES, applyMatches, readCsv } from "@/lib/rules/read-csv";
-import type { Decision, House, ImportInput } from "@/lib/rules/types";
+import { MAX_BYTES, applyMatches, readCsv, type RawRow } from "@/lib/rules/read-csv";
+import type { Decision, Field, FileEffect, House, ImportInput, SourceTrend } from "@/lib/rules/types";
 
 // Every function takes the signed-in user's id and uses it in every query.
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
-export type User = { id: string; name: string };
+export type User = { id: string; name: string; isDemo: boolean };
 type Outcome<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 type ImportRecord = typeof schema.imports.$inferSelect;
 
@@ -22,6 +22,9 @@ export async function saveImport(db: Db, user: User, fileName: string, text: str
   if (Buffer.byteLength(text) > MAX_BYTES) return { ok: false, message: "This file is over the 1 MB limit." };
   const file = readCsv(text);
   if (!file.ok) return file;
+  if (file.missing.length > 0) {
+    return { ok: false, message: `This file is missing these columns: ${file.missing.join(", ")}.` };
+  }
 
   const fingerprint = createHash("sha256").update(text).digest("hex");
   const twin = await db.query.imports.findFirst({
@@ -40,7 +43,7 @@ export async function saveImport(db: Db, user: User, fileName: string, text: str
   };
   const { stats } = buildHouses([input], []);
   await db.transaction(async (tx) => {
-    await tx.insert(imports).values({ id, userId: user.id, fileName, fingerprint, matches: file.matches, stats, createdBy: user.name });
+    await tx.insert(imports).values({ id, userId: user.id, fileName, fingerprint, headings: file.headings, matches: file.matches, stats, createdBy: user.name });
     for (let i = 0; i < rows.length; i += 1000) await tx.insert(sourceRows).values(rows.slice(i, i + 1000));
   });
   return { ok: true, id };
@@ -54,7 +57,43 @@ export async function loadImport(db: Db, userId: string, importId: string) {
   const record = await db.query.imports.findFirst({ where: and(eq(imports.id, importId), eq(imports.userId, userId)) });
   if (!record) return null;
   const [input] = await loadRows(db, [record]);
-  return { record, ...buildHouses([input], []) };
+  const result = buildHouses([input], []);
+  const trends: SourceTrend[] = result.stats.sources.map((source) => ({ ...source, previous: null }));
+  const effect: FileEffect = { newHouses: result.stats.houses, updatedHouses: 0, newQuestions: 0, notices: [] };
+  return { record, ...result, trends, effect };
+}
+
+export type ColumnCheck = { heading: string; samples: string[]; match: Field | null; suggestion: Field | null };
+
+/** The headings of a file that is waiting for a person to check them. */
+export async function loadColumnCheck(db: Db, userId: string, importId: string) {
+  const record = await db.query.imports.findFirst({
+    where: and(eq(imports.id, importId), eq(imports.userId, userId), eq(imports.status, "matching")),
+  });
+  if (!record) return null;
+  const rows = await db.query.sourceRows.findMany({
+    where: eq(sourceRows.importId, importId), orderBy: asc(sourceRows.rowNumber), limit: 50,
+  });
+  const columns: ColumnCheck[] = record.headings.map((heading) => ({
+    heading,
+    samples: [...new Set(rows.map((row) => row.raw[heading]?.trim()).filter(Boolean))].slice(0, 3),
+    match: record.matches[heading] ?? null,
+    suggestion: record.suggestions[heading] ?? null,
+  }));
+  return { record, columns };
+}
+
+export type HouseRow = { id: string; rowNumber: number; fileName: string; raw: RawRow };
+
+/** One house with every original row behind it. */
+export async function loadHouse(db: Db, userId: string, houseKey: string) {
+  const { houses, origins } = await loadWorkspace(db, userId);
+  const house = houses.find((candidate) => candidate.key === houseKey);
+  if (!house) return null;
+  const saved = await db.query.sourceRows.findMany({ where: inArray(sourceRows.id, house.rowIds) });
+  const byId = new Map(saved.map((row) => [row.id, row.raw]));
+  const rows: HouseRow[] = house.rowIds.map((id) => ({ id, ...origins.get(id)!, raw: byId.get(id) ?? {} }));
+  return { house, rows };
 }
 
 export async function acceptImport(db: Db, userId: string, importId: string) {
@@ -83,7 +122,7 @@ export async function loadWorkspace(db: Db, userId: string) {
 }
 
 export type NewDecision =
-  | { houseKey: string; rowIds: string[]; action: "reject" }
+  | { houseKey: string; rowIds: string[]; action: "reject" | "restore" }
   | { houseKey: string; rowIds: string[]; action: "approve" | "edit"; field: Exclude<Decision["field"], "house">; value: string };
 
 export async function saveDecision(db: Db, user: User, input: NewDecision): Promise<Outcome> {
@@ -94,13 +133,13 @@ export async function saveDecision(db: Db, user: User, input: NewDecision): Prom
 
   let field: Decision["field"] = "house";
   let value: string | null = null;
-  if (input.action !== "reject") {
+  if ("field" in input) {
     const answer = checkAnswer(house, input);
     if (!answer.ok) return answer;
     ({ field, value } = { field: input.field, value: answer.value });
   }
   await db.insert(decisions).values({
-    userId: user.id, houseKey: house.key, field, action: input.action, value, rowIds: house.rowIds, by: user.name,
+    userId: user.id, houseKey: house.key, field, action: input.action === "restore" ? "approve" : input.action, value, rowIds: house.rowIds, by: user.name,
   });
   return { ok: true };
 }

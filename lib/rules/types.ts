@@ -79,6 +79,10 @@ export type Question = {
   reason: AskReason;
   why: string;
   options: Option[];
+  /** True when the house is held back. False when an older trusted value is still exported meanwhile (rule 14). */
+  holds: boolean;
+  /** The trusted value that stays in use until a person decides, if there is one. */
+  current: string | null;
   /** The rows on screen when the question was asked. A decision only counts while they are active. */
   rowIds: string[];
 };
@@ -87,6 +91,7 @@ export type Decision = {
   id: string;
   houseKey: string;
   field: AskField | "house";
+  /** On `house`, "reject" takes the house out and "approve" brings it back. */
   action: "approve" | "edit" | "reject";
   value: string | null;
   rowIds: string[];
@@ -100,9 +105,12 @@ export type House = {
   city: string;
   state: string;
   values: HouseValues;
+  /** "ready" houses are exported, even with an open question that does not hold them. */
   status: "ready" | "waiting" | "rejected";
   /** Gaps that do not hold the house back, in plain words. */
   flags: string[];
+  /** Things a person should know but does not need to answer (rule 15). */
+  notices: string[];
   questions: Question[];
   rowIds: string[];
   changes: Change[];
@@ -125,6 +133,23 @@ export type Stats = {
   fields: Record<CoreField, FieldCount>;
   formatFixes: Record<string, number>;
   sources: { source: string; rows: number; problemRows: number }[];
+};
+
+/** How one source did in this file, next to the last accepted file that had it. */
+export type SourceTrend = {
+  source: string;
+  rows: number;
+  problemRows: number;
+  previous: { rows: number; problemRows: number } | null;
+};
+
+/** What accepting a file would do to the saved list. */
+export type FileEffect = {
+  newHouses: number;
+  updatedHouses: number;
+  /** New questions about houses that were already in the list. */
+  newQuestions: number;
+  notices: string[];
 };
 
 export type Result = { houses: House[]; rejectedRows: RejectedRow[]; stats: Stats };
