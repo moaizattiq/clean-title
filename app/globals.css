@@ -48,3 +48,48 @@
   }
   .error { @apply text-sm font-medium text-danger empty:hidden; }
 }
+
+/* Motion. Every animation ends in the normal state, so nothing is lost when it is off. */
+@media (prefers-reduced-motion: no-preference) {
+  .slide-in { animation: slide-in 280ms var(--ease-out-expo); }
+  .settle { animation: settle 450ms var(--ease-out-expo); }
+  .celebrate { animation: celebrate 500ms var(--ease-out-expo) var(--delay) backwards; }
+  .was-waiting { animation-name: celebrate-decided; }
+  .house-forms { animation: house-forms 300ms var(--ease-out-expo) calc(var(--delay) + 600ms) backwards; }
+  .row-gathers { animation: row-gathers 750ms cubic-bezier(0.5, 0, 0.2, 1) var(--delay) both; }
+
+  [data-cross="wait"] del { text-decoration-color: transparent; }
+  [data-cross="wait"] ins { opacity: 0; }
+  [data-cross="go"] del {
+    text-decoration-color: transparent;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 55%;
+    background-size: 100% 2px;
+    animation: cross-out 400ms ease-out backwards;
+  }
+  [data-cross="go"] ins { animation: appear 350ms ease-out 300ms backwards; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}
+
+.row-gathers { opacity: 0; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateX(2rem); } }
+@keyframes settle { from { background-color: var(--color-waiting); transform: scale(1.5) rotate(-12deg); } }
+@keyframes celebrate { 45% { background-color: #35b374; transform: scale(1.1); } }
+@keyframes celebrate-decided {
+  from { background-color: var(--color-waiting); }
+  45% { background-color: #35b374; transform: scale(1.35); }
+}
+@keyframes house-forms { from { opacity: 0; transform: scale(0.4); } }
+@keyframes row-gathers {
+  from { opacity: 0; transform: translate(var(--x), var(--y)) scaleX(1); }
+  25% { opacity: 1; }
+  85% { opacity: 1; }
+  to { opacity: 0; transform: scaleX(0.3); }
+}
+@keyframes cross-out { from { background-size: 0 2px; } }
+@keyframes appear { from { opacity: 0; } }

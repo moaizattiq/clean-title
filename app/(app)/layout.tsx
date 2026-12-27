@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div className="ml-auto"><Account name={user.name} isDemo={user.isDemo} /></div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-8 pb-16 outline-none sm:px-6 sm:pt-12">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto flex max-w-6xl flex-col gap-12 overflow-x-clip px-4 pt-8 pb-16 outline-none sm:px-6 sm:pt-12">{children}</main>
     </>
   );
 }

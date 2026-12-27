@@ -26,7 +26,9 @@ export function questionNote({ field, reason }: Question): string {
   }
 }
 
+export const wasDecided = (house: House) => house.changes.some((change) => change.rule === "person");
+
 export const toMapHouse = (house: House): MapHouse => ({
-  key: house.key, address: house.address, city: house.city, state: house.state, status: lotStatus(house),
+  key: house.key, address: house.address, city: house.city, state: house.state, status: lotStatus(house), rows: house.rowIds.length, decided: wasDecided(house),
   note: house.status === "rejected" ? "" : house.questions.map(questionNote).join(". "),
 });

@@ -46,7 +46,7 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
       <section aria-labelledby="map-title" className="grid gap-8 lg:grid-cols-[18rem_1fr] lg:gap-12">
         <h2 id="map-title" className="sr-only">How good this file was</h2>
         <Quality stats={stats} />
-        <LotMap title="Every house in this file, as it arrived" houses={houses.map(toMapHouse)} canOpen={record.status === "accepted"} />
+        <LotMap title="Every house in this file, as it arrived" houses={houses.map(toMapHouse)} canOpen={record.status === "accepted"} motion={record.status === "preview" ? "gather" : undefined} />
       </section>
 
       {record.status === "preview" && <Effect effect={effect} stats={stats} />}

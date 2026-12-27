@@ -1,5 +1,6 @@
 import { BeforeAfter } from "@/components/before-after";
 import { formatNumber } from "@/lib/format";
+import { CrossOut } from "./cross-out";
 import type { Fix, FixGroup } from "./fix-groups";
 
 const SHOWN = 3;
@@ -15,7 +16,7 @@ export function FixList({ groups }: { groups: FixGroup[] }) {
             <p className="col-start-2 mt-1 text-sm text-muted">{why}</p>
           </div>
           <div className="min-w-0">
-            <Examples fixes={examples.slice(0, SHOWN)} />
+            <CrossOut><Examples fixes={examples.slice(0, SHOWN)} /></CrossOut>
             {examples.length > SHOWN && (
               <details className="group">
                 <summary className="link flex min-h-11 w-fit items-center text-sm">
