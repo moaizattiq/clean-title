@@ -5,7 +5,6 @@ import { questionNote } from "@/components/describe";
 import { ChangeValue } from "@/components/houses/change-value";
 import { CompareTable, type OriginalRow } from "@/components/houses/compare-table";
 import { HouseVerdict } from "@/components/houses/house-verdict";
-import { loadDecisions } from "@/components/houses/load-decisions";
 import { Timeline, type TimelineFile } from "@/components/houses/timeline";
 import { Icon } from "@/components/icons";
 import { LotLabel, lotStatus } from "@/components/lot";
@@ -26,7 +25,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[key]">) 
   const user = await requireUser();
   const db = getDb();
   const key = decodeURIComponent((await params).key);
-  const [found, imports, decisions] = await Promise.all([loadHouse(db, user.id, key), listImports(db, user.id), loadDecisions(user.id, key)]);
+  const [found, imports] = await Promise.all([loadHouse(db, user.id, key), listImports(db, user.id)]);
   if (!found) notFound();
   const { house } = found;
   const files = groupByFile(found.rows, imports);
@@ -60,7 +59,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[key]">) 
 
       <section aria-labelledby="history-title">
         <h2 id="history-title" className="mb-4">History</h2>
-        <Timeline files={files} changes={house.changes} decisions={decisions} rowIds={house.rowIds} />
+        <Timeline files={files} changes={house.changes} decisions={found.decisions} rowIds={house.rowIds} />
       </section>
     </>
   );
@@ -81,7 +80,7 @@ function Notes({ house }: { house: House }) {
 function groupByFile(rows: HouseRow[], imports: Awaited<ReturnType<typeof listImports>>): TimelineFile[] {
   return imports.toReversed().flatMap((item) => {
     if (item.status !== "accepted" || !item.acceptedAt) return [];
-    const own: OriginalRow[] = rows.filter((row) => row.fileName === item.fileName).map((row) => ({ ...row, matches: item.matches }));
+    const own: OriginalRow[] = rows.filter((row) => row.importId === item.id).map((row) => ({ ...row, matches: item.matches }));
     return own.length === 0 ? [] : { id: item.id, fileName: item.fileName, acceptedAt: item.acceptedAt.toISOString(), rows: own };
   });
 }

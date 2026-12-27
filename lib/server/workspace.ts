@@ -147,15 +147,17 @@ export async function loadColumnCheck(db: Db, userId: string, importId: string) 
 const sampleValues = (rows: RawRow[], heading: string) =>
   [...new Set(rows.slice(0, 50).map((row) => row[heading]?.trim()).filter(Boolean))].slice(0, 3);
 
-export type HouseRow = { id: string; rowNumber: number; fileName: string; raw: RawRow };
+export type HouseRow = { id: string; importId: string; rowNumber: number; fileName: string; raw: RawRow };
 
-/** One house with every original row behind it. */
+/** One house with every original row behind it and everything people decided about it, oldest first. */
 export async function loadHouse(db: Db, userId: string, houseKey: string) {
-  const { houses, origins } = await loadWorkspace(db, userId);
+  const { houses, origins, people } = await loadWorkspace(db, userId);
   const house = houses.find((candidate) => candidate.key === houseKey);
   if (!house) return null;
   const rows: HouseRow[] = house.rowIds.map((id) => origins.get(id)!);
-  return { house, rows };
+  // Correcting a city changes the key, so decisions are also found through the rows they were about.
+  const decided = people.filter(({ houseKey: key, rowIds }) => key === houseKey || rowIds.some((id) => house.rowIds.includes(id)));
+  return { house, rows, decisions: decided };
 }
 
 export async function acceptImport(db: Db, userId: string, importId: string) {
@@ -202,9 +204,10 @@ export async function loadWorkspace(db: Db, userId: string) {
   const inputs = await loadRows(db, accepted);
   const people = await loadDecisions(db, userId);
   const origins = new Map<string, HouseRow>(
-    inputs.flatMap(({ fileName, rows }) => rows.map(({ id, rowNumber, raw }) => [id, { id, rowNumber, fileName, raw }] as const)),
+    inputs.flatMap(({ id: importId, fileName, rows }) =>
+      rows.map(({ id, rowNumber, raw }) => [id, { id, importId, rowNumber, fileName, raw }] as const)),
   );
-  return { ...buildHouses(inputs, people), imports: accepted, origins };
+  return { ...buildHouses(inputs, people), imports: accepted, origins, people };
 }
 
 export type NewDecision =

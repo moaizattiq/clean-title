@@ -2,12 +2,11 @@ import Link from "next/link";
 import { BeforeAfter } from "@/components/before-after";
 import { LocalTime } from "@/components/local-time";
 import { ASK_NAMES, FIELD_LABELS, count, formatValue } from "@/lib/format";
-import type { Change, Field } from "@/lib/rules/types";
+import type { Change, Decision, Field } from "@/lib/rules/types";
 import type { OriginalRow } from "./compare-table";
-import type { SavedDecision } from "./load-decisions";
 
 export type TimelineFile = { id: string; fileName: string; acceptedAt: string; rows: OriginalRow[] };
-type Props = { files: TimelineFile[]; changes: Change[]; decisions: SavedDecision[]; rowIds: string[] };
+type Props = { files: TimelineFile[]; changes: Change[]; decisions: Decision[]; rowIds: string[] };
 
 /** Every file, rule and person that touched this house, newest first. */
 export function Timeline({ files, changes, decisions, rowIds }: Props) {
@@ -18,7 +17,7 @@ export function Timeline({ files, changes, decisions, rowIds }: Props) {
       body: <FileEntry file={file} changes={file.rows.flatMap((row) => byRow.get(row.id) ?? [])} />,
     })),
     ...decisions.map((decision, i) => ({
-      id: decision.id, at: decision.createdAt.toISOString(),
+      id: decision.id, at: decision.at,
       body: (
         <PersonEntry decision={decision} counts={decision.rowIds.every((id) => rowIds.includes(id))}
           before={decisions.slice(0, i).findLast((earlier) => earlier.field === decision.field)?.value ?? null} />
@@ -38,7 +37,7 @@ export function Timeline({ files, changes, decisions, rowIds }: Props) {
   );
 }
 
-function PersonEntry({ decision, before, counts }: { decision: SavedDecision; before: string | null; counts: boolean }) {
+function PersonEntry({ decision, before, counts }: { decision: Decision; before: string | null; counts: boolean }) {
   const { field, action, value, by } = decision;
   const name = <span className="font-semibold">{by}</span>;
   return (
