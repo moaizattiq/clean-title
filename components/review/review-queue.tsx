@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BeforeAfter } from "@/components/before-after";
 import { Lot, lotStatus } from "@/components/lot";
 import { houseHref } from "@/lib/format";
 import { decideAction } from "@/lib/server/actions";
@@ -9,7 +10,7 @@ import { ReviewCard } from "./review-card";
 import { isOpen, type Ranges, type ReviewHouse } from "./types";
 
 type Props = { houses: ReviewHouse[]; start: string | null; ranges: Ranges };
-type Saved = { house: ReviewHouse; text: string; rejected: boolean };
+type Saved = { house: ReviewHouse; from: string | null; to: string | null };
 
 const MOST_SQUARES = 80;
 
@@ -57,7 +58,7 @@ export function ReviewQueue({ houses, start, ranges }: Props) {
           <div aria-hidden className="flex flex-wrap gap-1.5">
             {line.map((other) => (
               <span key={other.key} className={`flex rounded-[3px] outline-offset-2 outline-ink ${other === house ? "outline-2" : ""}`}>
-                <Lot status={lotStatus(other)} className="size-4 sm:size-5" />
+                <Lot key={lotStatus(other)} status={lotStatus(other)} className={`size-4 sm:size-5 ${other.key === saved?.house.key ? "settle" : ""}`} />
               </span>
             ))}
           </div>
@@ -67,8 +68,10 @@ export function ReviewQueue({ houses, start, ranges }: Props) {
       <div role="status" className="empty:hidden">
         {saved && (
           <div className="flex min-h-11 flex-wrap items-center gap-x-4 rounded-md bg-ground px-4 py-1">
-            <p>{saved.text}</p>
-            {saved.rejected
+            {saved.to === null
+              ? <p>Rejected {saved.house.address}. It will not be exported.</p>
+              : <p data-cross="go">Saved for {saved.house.address}: {saved.from ? <BeforeAfter from={saved.from} to={saved.to} /> : <span className="font-semibold">{saved.to}</span>}</p>}
+            {saved.to === null
               ? <button className="link min-h-11 cursor-pointer" onClick={() => bringBack(saved.house)}>Bring it back</button>
               : <Link className="link flex min-h-11 items-center" href={houseHref(saved.house.key)}>Change it</Link>}
           </div>
@@ -78,7 +81,7 @@ export function ReviewQueue({ houses, start, ranges }: Props) {
 
       <ReviewCard key={`${house.key}:${house.questions[0].field}`} house={house} ranges={ranges} onSkip={skip}
         canSkip={line.filter(isOpen).length > 1}
-        onSaved={(text, rejected) => { setPointer(house.key); setSaved({ house, text, rejected }); }} />
+        onSaved={(from, to) => { setPointer(house.key); setSaved({ house, from, to }); }} moved={saved !== null || pointer !== start} />
     </div>
   );
 }

@@ -15,12 +15,15 @@ type Props = {
   ranges: Ranges;
   canSkip: boolean;
   onSkip: () => void;
-  onSaved: (text: string, rejected: boolean) => void;
+  /** `to` is null when the house was rejected. */
+  onSaved: (from: string | null, to: string | null) => void;
+  /** False for the first house, which is already there when the page opens. */
+  moved: boolean;
 };
 
 const TYPED = "typed";
 
-export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
+export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved, moved }: Props) {
   const [question] = house.questions;
   const { field, current } = question;
   const name = ASK_NAMES[field];
@@ -34,7 +37,10 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (moved) scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [moved]);
 
   const options = question.options.filter((option) => option.value !== current);
   const answer = picked === TYPED ? toAnswer(field, typed) : picked;
@@ -43,11 +49,11 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
   const save = !shown ? `Save ${name}` : answer === current ? `Keep ${shown}` : `Use ${shown}${warning || (doubtful && picked !== TYPED) ? " anyway" : ""}`;
 
   const target = { houseKey: house.key, rowIds: house.rowIds };
-  const send = (decision: Parameters<typeof decideAction>[0], done: string) =>
+  const send = (decision: Parameters<typeof decideAction>[0], from: string | null, to: string | null) =>
     startTransition(async () => {
       const problem = await decideAction(decision);
       if (problem) return setMessage(problem.message);
-      onSaved(done, decision.action === "reject");
+      onSaved(from, to);
     });
 
   function submit() {
@@ -55,7 +61,8 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
       if (picked === TYPED) input.current?.focus();
       return setMessage(picked === TYPED ? `Type the ${name} first.` : `Pick a ${name} first.`);
     }
-    send({ ...target, action: picked === TYPED ? "edit" : "approve", field, value: answer }, `Saved ${shown || answer} for ${house.address}.`);
+    const others = [current, ...options.map((option) => option.value)].filter((value) => value !== null && value !== answer) as string[];
+    send({ ...target, action: picked === TYPED ? "edit" : "approve", field, value: answer }, others.map((value) => formatValue(field, value)).join(", ") || null, shown || answer);
   }
 
   function choose(value: string) {
@@ -88,7 +95,7 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
   );
 
   return (
-    <section aria-labelledby="house" onKeyDown={onKeyDown} className="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_20rem]">
+    <section aria-labelledby="house" onKeyDown={onKeyDown} className={`grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_20rem] ${moved ? "slide-in" : ""}`}>
       <form className="flex min-w-0 flex-col gap-5" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <div>
           <h2 id="house" ref={heading} tabIndex={-1} className="text-2xl outline-none sm:text-3xl">{house.address}</h2>
@@ -122,7 +129,7 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved }: Props) {
             <button disabled={pending} className={`${warning ? "button-plain" : "button"} col-span-2 sm:min-w-56`}>{pending ? "Saving" : save}</button>
             {canSkip && <button type="button" disabled={pending} className="button-plain" onClick={onSkip}>Skip for now</button>}
             <button type="button" disabled={pending} className="button-plain text-danger sm:ml-auto"
-              onClick={() => send({ ...target, action: "reject" }, `Rejected ${house.address}. It will not be exported.`)}>
+              onClick={() => send({ ...target, action: "reject" }, null, null)}>
               Reject house
             </button>
           </div>

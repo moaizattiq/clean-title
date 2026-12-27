@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { toMapHouse } from "@/components/describe";
+import { toMapHouse, wasDecided } from "@/components/describe";
 import { Downloads } from "@/components/downloads";
 import { LotMap } from "@/components/lot-map";
+import { DoneHeading } from "@/components/review/done-heading";
 import { ReviewQueue } from "@/components/review/review-queue";
 import { isOpen, type Ranges, type ReviewHouse } from "@/components/review/types";
 import { getDb } from "@/db";
@@ -23,8 +24,6 @@ function rank(house: House) {
   const [{ field, reason }] = house.questions;
   return ORDER.indexOf(field) * 2 + (reason === "disagree" || reason === "later_change" ? 0 : 1);
 }
-
-const wasDecided = (house: House) => house.changes.some((change) => change.rule === "person");
 
 const forReview = ({ key, address, city, state, status, values, rowIds, questions }: House): ReviewHouse =>
   ({ key, address, city, state, status, values, rowIds, questions });
@@ -52,14 +51,14 @@ export default async function ReviewPage({ searchParams }: PageProps<"/review">)
       <>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1>Every house is decided</h1>
+            <DoneHeading />
             <p className="mt-2 text-lg text-muted">
               {count(ready, "house is", "houses are")} ready to export{rejected > 0 && `, and you rejected ${rejected}`}.
             </p>
           </div>
           <Downloads main />
         </div>
-        <LotMap title="Every house in your list" houses={houses.map(toMapHouse)} canOpen />
+        <LotMap title="Every house in your list" houses={houses.map(toMapHouse)} canOpen motion="celebrate" />
       </>
     );
   }
