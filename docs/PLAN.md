@@ -191,5 +191,6 @@ Email sign-up, password reset, street maps, editable rules, Excel files, teams, 
 - A wrong ZIP inside the right state is not caught.
 - A believable but wrong price from a single source is not caught.
 - A demo workspace is lost if the visitor clears their browser data.
-- People using the shared login see each other's work.
+- People using the shared login see each other's work, and one of them could change its password. The demo button does not depend on it.
+- Beds, baths and year built have no check for unbelievable values.
 - If a source leaves dates out, its new prices always ask a person.
