@@ -7,7 +7,7 @@ import * as schema from "@/db/schema";
 import { FIELD_NAMES, buildHouses } from "@/lib/rules/build-houses";
 import { checkAnswer } from "@/lib/rules/check-decision";
 import { describeEffect, sourceTrends } from "@/lib/rules/compare";
-import { MAX_BYTES, applyMatches, readCsv, type ColumnMatches, type RawRow } from "@/lib/rules/read-csv";
+import { MAX_BYTES, applyMatches, isBroken, readCsv, type ColumnMatches, type RawRow } from "@/lib/rules/read-csv";
 import { FIELDS, REQUIRED_FIELDS, type Decision, type Field } from "@/lib/rules/types";
 import { suggestColumns } from "./ai-columns";
 
@@ -248,7 +248,7 @@ type SavedRow = { id: string; rowNumber: number; raw: RawRow };
 const toInput = (file: { id: string; fileName: string; matches: ColumnMatches }, rows: SavedRow[]) => ({
   id: file.id,
   fileName: file.fileName,
-  rows: rows.map(({ id, rowNumber, raw }) => ({ id, rowNumber, raw, values: applyMatches(raw, file.matches) })),
+  rows: rows.map(({ id, rowNumber, raw }) => ({ id, rowNumber, raw, values: applyMatches(raw, file.matches), broken: isBroken(raw) })),
 });
 
 const scoreAlone = (file: Parameters<typeof toInput>[0], rows: SavedRow[]) => buildHouses([toInput(file, rows)], []).stats;

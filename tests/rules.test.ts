@@ -40,6 +40,8 @@ describe("rule 2: format", () => {
   test("state names become codes", () => {
     expect([cleanState("texas"), cleanState("Tx"), cleanState("Texazz")]).toEqual(["TX", "TX", null]);
   });
+  test.each([["Mich.", "MI"], ["Penn", "PA"], ["Ariz.", "AZ"], ["Calif", "CA"], ["Tenn.", "TN"], ["W. Va.", "WV"], ["Wash", "WA"]])(
+    "%s is %s", (raw, code) => expect(cleanState(raw)).toBe(code));
   test("removed spaces are in the history too", () => {
     const [house] = build([{ city: " Dallas " }]).houses;
     expect(house.changes).toContainEqual(expect.objectContaining({ field: "city", from: " Dallas ", to: "Dallas" }));

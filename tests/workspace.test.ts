@@ -240,7 +240,7 @@ test("an import shows what it changes and how its sources did before", async () 
   const second = await save(rows(small("2 A St,Dallas,TX,200000,1500,Agent", "3 A St,Dallas,TX,200000,1500,County")));
   const check = async () => {
     const { trends, effect } = (await loadImport(db, maria.id, second))!;
-    expect(effect).toMatchObject({ newHouses: 1, updatedHouses: 1 });
+    expect(effect).toMatchObject({ newHouses: 1, updatedHouses: 0 }); // The same values again change nothing.
     expect(trends).toEqual([
       { source: "Agent", rows: 1, problemRows: 1, previous: { rows: 2, problemRows: 2 } },
       { source: "County", rows: 1, problemRows: 1, previous: null },
@@ -330,4 +330,30 @@ test("the daily job needs its password, and only removes old demo files nobody a
   expect(await db.query.imports.findMany()).toHaveLength(6);
   expect((await call("right")).status).toBe(200);
   expect((await db.query.imports.findMany()).map((item) => item.id).sort()).toEqual([accepted, undone, shared, recent].sort());
+});
+
+test("a broken row is listed, and the rest of the file still loads", async () => {
+  const saved = await saveImport(db, maria, "b.csv", "address,city,state,list_price,sqft\n1 A St,Dallas,TX,$144,000,1500\n2 A St,Dallas,TX,150000,1500");
+  if (!saved.ok) throw new Error(saved.message);
+  const { houses, rejectedRows } = (await loadImport(db, maria.id, saved.id))!;
+  expect(houses.map((house) => house.address)).toEqual(["2 A St"]);
+  expect(rejectedRows).toEqual([expect.objectContaining({ rowNumber: 1 })]);
+});
+
+test("the week 2 file works after the sample: one notice, a trend for each source, and undo puts everything back", async () => {
+  await importSample();
+  const before = await loadWorkspace(db, maria.id);
+  const ash = before.houses.find((house) => house.address === "4347 Ash Ave")!;
+  await saveDecision(db, maria, { houseKey: ash.key, rowIds: ash.rowIds, action: "approve", field: "list_price", value: "341000" });
+  const settled = (await loadWorkspace(db, maria.id)).houses;
+
+  const week2 = await saveImport(db, maria, "week-2.csv", readFileSync("public/samples/week-2.csv", "utf8"));
+  if (!week2.ok) throw new Error(week2.message);
+  const preview = (await loadImport(db, maria.id, week2.id))!;
+  expect(preview.effect).toMatchObject({ newHouses: 3, newQuestions: 1, notices: [expect.stringContaining("We kept Maria's $341,000")] });
+  expect(preview.trends.every((trend) => trend.previous !== null)).toBe(true);
+  await acceptImport(db, maria.id, week2.id);
+  expect((await loadWorkspace(db, maria.id)).houses).toHaveLength(123);
+  await undoImport(db, maria.id, week2.id);
+  expect((await loadWorkspace(db, maria.id)).houses).toEqual(settled);
 });

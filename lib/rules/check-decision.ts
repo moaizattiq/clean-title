@@ -18,7 +18,7 @@ export function checkAnswer(house: House, { field, value }: Answer): { ok: true;
       : { ok: false, message: "A ZIP needs exactly 5 digits." };
   }
   const number = cleanNumber(value);
-  if (number === null || number <= 0 || number > 1_000_000_000) {
+  if (number === null || Math.round(number) <= 0 || number > 1_000_000_000) {
     return { ok: false, message: `Type the ${field === "sqft" ? "size" : "price"} as a number above 0.` };
   }
   return { ok: true, value: String(Math.round(number)) };

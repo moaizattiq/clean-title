@@ -14,6 +14,8 @@ export type SourceRow = {
   id: string;
   rowNumber: number;
   values: Partial<Record<Field, string>>;
+  /** True when the row had more values than headings, so its columns may have shifted. */
+  broken?: boolean;
 };
 
 export type ImportInput = { id: string; fileName: string; rows: SourceRow[] };
