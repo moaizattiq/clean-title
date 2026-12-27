@@ -2,61 +2,82 @@
 
 @theme inline {
   --font-sans: var(--font-public-sans);
+  --font-sign: var(--font-overpass);
 }
 
+/* The colors of a neighborhood: road signs, lawns, roofs and streets. */
 @theme {
-  --color-ink: #13211a;
-  --color-muted: #4f5e56;
-  --color-line: #d6ded8;
-  --color-edge: #7d8b83;
-  --color-ground: #f1f5f1;
-  --color-ready: #157a48;
-  --color-ready-soft: #e0f2e7;
-  --color-waiting: #c44f06;
-  --color-waiting-ink: #9a3d04;
-  --color-waiting-soft: #fdecdc;
-  --color-rejected: #6b7871;
+  --color-ink: #12211a;
+  --color-muted: #4a5a51;
+  --color-line: #d5dfd7;
+  --color-edge: #75857b;
+  --color-ground: #eef4ee;
+  --color-street: #dbe4dd;
+  --color-sign: #0b5a41;
+  --color-sign-deep: #07432f;
+  --color-sign-soft: #cfe6d9;
+  --color-lawn: #3b8f52;
+  --color-lawn-light: #48a05f;
+  --color-ready: #14753f;
+  --color-waiting: #dc5a00;
+  --color-waiting-ink: #963a00;
+  --color-waiting-soft: #ffe9d3;
+  --color-rejected: #66756c;
   --color-danger: #a3271f;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-lift: 0 1px 2px rgb(7 67 47 / 0.08), 0 12px 28px -14px rgb(7 67 47 / 0.35);
 }
 
 @layer base {
-  html { @apply scroll-pb-32 accent-ink; }
-  body { @apply min-h-dvh bg-white font-sans text-ink tabular-nums antialiased; }
+  html { @apply scroll-pt-32 scroll-pb-32 accent-sign; scrollbar-color: var(--color-edge) transparent; }
+  body { @apply min-h-dvh bg-white font-sans text-ink tabular-nums antialiased; caret-color: var(--color-sign); }
   h1, h2, h3 { @apply text-balance; }
-  h1 { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
-  h2 { @apply text-xl font-bold tracking-tight sm:text-2xl; }
+  h1 { @apply font-sign text-4xl leading-[1.05] font-extrabold tracking-[-0.025em] sm:text-5xl; }
+  h2 { @apply font-sign text-2xl leading-tight font-extrabold tracking-[-0.015em] sm:text-3xl; }
+  h1, h2, .font-sign { @apply proportional-nums; }
   p { @apply text-pretty; }
-  ::selection { @apply bg-ink text-white; }
+  ::selection { @apply bg-sign text-white; }
   :focus-visible { @apply outline-3 outline-offset-2 outline-ink; }
+  .on-sign :focus-visible, .on-sign:focus-visible { @apply outline-white; }
   summary { @apply cursor-pointer; }
 }
 
 @layer components {
-  .button, .button-plain, .button-danger {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-5 py-2 text-center font-semibold transition-colors duration-150 disabled:cursor-default disabled:opacity-60;
+  .button, .button-plain, .button-danger, .button-light, .button-ghost {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2 text-center font-semibold transition-[background-color,border-color,box-shadow,transform] duration-150 active:translate-y-px disabled:cursor-default disabled:opacity-60;
   }
-  .button { @apply bg-ink text-white hover:bg-[#2c4035] active:bg-black; }
-  .button-plain { @apply border border-edge bg-white hover:border-ink hover:bg-ground active:bg-line; }
+  .button { @apply bg-sign text-white shadow-lift hover:bg-sign-deep; }
+  .button-plain { @apply border border-edge bg-white hover:border-sign hover:bg-ground; }
   .button-danger { @apply bg-danger text-white hover:bg-[#861d16]; }
-  .link { @apply font-semibold underline decoration-edge underline-offset-4 hover:decoration-ink hover:decoration-2; }
-  .field { @apply min-h-11 w-full rounded-md border border-edge bg-white px-3 text-base placeholder:text-muted hover:border-ink; }
+  .button-light { @apply bg-white text-sign-deep hover:bg-sign-soft; }
+  .button-ghost { @apply border border-white/50 text-white hover:border-white hover:bg-sign-deep; }
+  .link { @apply font-semibold underline decoration-edge underline-offset-4 hover:decoration-sign hover:decoration-2; }
+  .field { @apply min-h-12 w-full rounded-lg border border-edge bg-white px-3.5 text-base text-ink transition-colors placeholder:text-muted hover:border-sign; }
   select.field {
     @apply appearance-none truncate bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2313211a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2312211a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
     background-position: right 0.75rem center;
   }
   .error { @apply text-sm font-medium text-danger empty:hidden; }
+  .on-sign .error { @apply text-[#ffd9c2]; }
+  /* A road sign: green, with the white line just inside its edge. */
+  .sign { @apply relative rounded-2xl bg-sign text-white; }
+  .sign::before { @apply pointer-events-none absolute inset-2 rounded-[0.65rem] border-2 border-white/85 content-['']; }
+  .street-sign { @apply inline-flex items-center gap-2 rounded-[5px] bg-sign px-2.5 pt-1 pb-0.75 font-sign text-sm leading-tight font-bold whitespace-nowrap text-white; }
 }
 
 /* Motion. Every animation ends in the normal state, so nothing is lost when it is off. */
 @media (prefers-reduced-motion: no-preference) {
-  .slide-in { animation: slide-in 280ms var(--ease-out-expo); }
-  .settle { animation: settle 450ms var(--ease-out-expo); }
-  .celebrate { animation: celebrate 500ms var(--ease-out-expo) var(--delay) backwards; }
+  .slide-in { animation: slide-in 320ms var(--ease-out-expo); }
+  .settle { animation: settle 600ms var(--ease-out-expo); }
+  .celebrate { animation: celebrate 550ms var(--ease-out-expo) var(--delay) backwards; }
   .was-waiting { animation-name: celebrate-decided; }
-  .house-forms { animation: house-forms 300ms var(--ease-out-expo) calc(var(--delay) + 600ms) backwards; }
+  .house-forms { animation: house-forms 420ms var(--ease-out-expo) calc(var(--delay) + 600ms) backwards; }
   .row-gathers { animation: row-gathers 750ms cubic-bezier(0.5, 0, 0.2, 1) var(--delay) both; }
+
+  /* The start page: every row of the sample file flies out of the file and becomes a house. */
+  .town-row { animation: town-row 900ms cubic-bezier(0.45, 0, 0.15, 1) var(--delay) both; }
+  .town-house { animation: town-house 520ms var(--ease-out-expo) calc(var(--delay) + 780ms) backwards; }
 
   [data-cross="wait"] del { text-decoration-color: transparent; }
   [data-cross="wait"] ins { opacity: 0; }
@@ -75,21 +96,28 @@
   *, ::before, ::after { transition: none !important; }
 }
 
-.row-gathers { opacity: 0; }
+.row-gathers, .town-row { opacity: 0; }
+.town-house { transform-box: fill-box; transform-origin: center; }
 
 @keyframes slide-in { from { opacity: 0; transform: translateX(2rem); } }
-@keyframes settle { from { background-color: var(--color-waiting); transform: scale(1.5) rotate(-12deg); } }
-@keyframes celebrate { 45% { background-color: #35b374; transform: scale(1.1); } }
+@keyframes settle { from { background-color: var(--color-waiting); transform: scale(1.7) rotate(-10deg); } }
+@keyframes celebrate { 45% { background-color: #6cc983; transform: scale(1.14); } }
 @keyframes celebrate-decided {
   from { background-color: var(--color-waiting); }
-  45% { background-color: #35b374; transform: scale(1.35); }
+  45% { background-color: #6cc983; transform: scale(1.4); }
 }
-@keyframes house-forms { from { opacity: 0; transform: scale(0.4); } }
+@keyframes house-forms { from { opacity: 0; transform: scale(0.3); } }
 @keyframes row-gathers {
   from { opacity: 0; transform: translate(var(--x), var(--y)) scaleX(1); }
   25% { opacity: 1; }
   85% { opacity: 1; }
   to { opacity: 0; transform: scaleX(0.3); }
 }
+@keyframes town-row {
+  from { opacity: 0; transform: translate(var(--x), var(--y)); }
+  20%, 80% { opacity: 1; }
+  to { opacity: 0; transform: none; }
+}
+@keyframes town-house { from { opacity: 0; transform: scale(0.2); } }
 @keyframes cross-out { from { background-size: 0 2px; } }
 @keyframes appear { from { opacity: 0; } }

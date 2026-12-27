@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { questionNote } from "@/components/describe";
-import { LotLabel, lotStatus } from "@/components/lot";
+import { LOT_WORDS, Lot, lotStatus } from "@/components/lot";
+import { houseType, seedOf } from "@/components/roof";
 import { formatValue, houseHref } from "@/lib/format";
 import type { House } from "@/lib/rules/types";
 
@@ -28,16 +29,17 @@ function Row({ house }: { house: House }) {
   const notes = house.status === "rejected" ? [] : [...house.questions.map(questionNote), ...house.flags];
   return (
     <tr className="relative grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-line py-3 hover:bg-ground md:table-row">
-      <th scope="row" className="font-normal md:py-3 md:pr-4">
-        <Link href={houseHref(house.key)} className="font-semibold underline decoration-edge underline-offset-4 after:absolute after:inset-0">{house.address}</Link>
-        <span className="block text-sm text-muted">{house.city}, {house.state} {house.values.zip}</span>
+      <th scope="row" className="grid grid-cols-[auto_1fr] font-normal md:py-3.5 md:pr-4">
+        <Lot status={lotStatus(house)} type={houseType(house.values.property_type)} seed={seedOf(house.key)} className="row-span-2 mr-4 size-11 self-center" />
+        <Link href={houseHref(house.key)} className="self-end text-lg leading-snug font-semibold underline decoration-line underline-offset-4 after:absolute after:inset-0">{house.address}</Link>
+        <span className="text-sm text-muted">{house.city}, {house.state} {house.values.zip}</span>
       </th>
       <Value field="list_price" value={house.values.list_price} strong />
       <Value field="sqft" value={house.values.sqft} />
       <Value field="beds" value={house.values.beds} />
       <Value field="baths" value={house.values.baths} />
-      <td className="col-span-2 text-sm md:pl-8">
-        <LotLabel status={lotStatus(house)} />
+      <td className="col-span-2 pl-15 text-sm md:pl-8">
+        <span className={`font-semibold ${lotStatus(house) === "ready" ? "text-ready" : lotStatus(house) === "rejected" ? "text-muted" : "text-waiting-ink"}`}>{LOT_WORDS[lotStatus(house)]}</span>
         {notes.length > 0 && <span className="block text-muted">{notes.join(". ")}</span>}
       </td>
     </tr>
@@ -46,7 +48,7 @@ function Row({ house }: { house: House }) {
 
 function Value({ field, value, strong = false }: { field: string; value: number | null; strong?: boolean }) {
   return (
-    <td className={`text-right md:px-4 ${strong ? "font-semibold" : "hidden md:table-cell"}`}>
+    <td className={`text-right md:px-4 ${strong ? "text-lg font-semibold" : "hidden md:table-cell"}`}>
       {value === null ? <span className="font-normal text-muted">None</span> : formatValue(field, value)}
     </td>
   );

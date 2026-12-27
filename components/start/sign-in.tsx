@@ -44,11 +44,11 @@ export function DemoForm() {
     <form onSubmit={start} noValidate className="flex flex-col gap-2">
       <label htmlFor="demo-name" className="font-semibold">Your name</label>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input id="demo-name" name="name" maxLength={40} autoComplete="given-name" aria-describedby="demo-note demo-error" className="field sm:max-w-56" />
-        <button disabled={busy} className="button whitespace-nowrap">{busy ? "Starting the demo" : "Try the demo"}</button>
+        <input id="demo-name" name="name" maxLength={40} autoComplete="given-name" aria-describedby="demo-note demo-error" className="field border-white sm:max-w-60" />
+        <button disabled={busy} className="button-light whitespace-nowrap">{busy ? "Starting the demo" : "Try the demo"}</button>
       </div>
       <p id="demo-error" role="alert" className="error">{message}</p>
-      <p id="demo-note" className="text-sm text-muted">No account needed. Your work stays in this browser, and your name goes in the history of changes.</p>
+      <p id="demo-note" className="text-sm text-sign-soft">No account needed. Your work stays in this browser, and your name goes in the history of changes.</p>
     </form>
   );
 }
@@ -71,7 +71,7 @@ export function SignInForm() {
       <LoginField name="email" label="Email" type="email" autoComplete="username" />
       <LoginField name="password" label="Password" type="password" autoComplete="current-password" />
       <LoginField name="name" label="Your name" autoComplete="given-name" maxLength={40} />
-      <button disabled={busy} className="button-plain self-end">{busy ? "Signing in" : "Sign in"}</button>
+      <button disabled={busy} className="button-ghost self-end">{busy ? "Signing in" : "Sign in"}</button>
       <p role="alert" className="error sm:col-span-2">{message}</p>
     </form>
   );
@@ -81,7 +81,7 @@ function LoginField({ label, name, ...input }: { label: string; name: string } &
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={`login-${name}`} className="font-semibold">{label}</label>
-      <input id={`login-${name}`} name={name} className="field" {...input} />
+      <input id={`login-${name}`} name={name} className="field border-white" {...input} />
     </div>
   );
 }

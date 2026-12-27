@@ -68,8 +68,8 @@ export function ColumnForm({ id, columns }: { id: string; columns: ColumnCheck[]
 
 function RequiredFields({ missing }: { missing: Field[] }) {
   return (
-    <div className="rounded-lg bg-ground p-4 sm:px-6">
-      <h2 className="text-base sm:text-base">Every file needs these</h2>
+    <div className="rounded-2xl bg-ground p-5 sm:px-7 sm:py-6">
+      <h2 className="text-xl sm:text-xl">Every file needs these</h2>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
         {REQUIRED_FIELDS.map((field) => missing.includes(field) ? (
           <li key={field} className="flex items-center gap-1.5 font-semibold text-waiting-ink"><Icon name="warning" /> {FIELD_LABELS[field]}: not matched yet</li>

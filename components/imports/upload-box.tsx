@@ -32,11 +32,11 @@ export function UploadBox({ maxBytes, maxRows }: Props) {
   };
 
   return (
-    <div>
+    <div className="flex h-full flex-col">
       <label onDrop={drop} onDragOver={(event) => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-        className={`relative flex min-h-44 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed p-6 text-center transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${over ? "border-ink bg-ground" : "border-edge hover:border-ink hover:bg-ground"}`}>
-        <Icon name="upload" className="mb-1 size-7" />
-        <span className="font-semibold">
+        className={`relative flex min-h-56 h-full cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-6 text-center transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${over ? "border-sign bg-sign-soft" : "border-edge bg-ground/60 hover:border-sign hover:bg-ground"}`}>
+        <Icon name="upload" className="mb-2 size-9 text-sign" />
+        <span className="text-lg font-semibold">
           {pending ? `Checking ${fileName}` : over ? "Let go to upload" : <><span className="underline underline-offset-4">Choose a CSV file</span><span className="hidden sm:inline"> or drop it here</span></>}
         </span>
         <span id="upload-limits" className="text-sm text-muted">Up to {formatNumber(maxBytes / 1_000_000)} MB and {formatNumber(maxRows)} rows</span>

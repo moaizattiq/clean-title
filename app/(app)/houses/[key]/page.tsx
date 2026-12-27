@@ -8,6 +8,8 @@ import { HouseVerdict } from "@/components/houses/house-verdict";
 import { Timeline, type TimelineFile } from "@/components/houses/timeline";
 import { Icon } from "@/components/icons";
 import { LotLabel, lotStatus } from "@/components/lot";
+import { houseType, seedOf } from "@/components/roof";
+import { Scene } from "@/components/scene";
 import { isOpen, type Ranges } from "@/components/review/types";
 import { getDb } from "@/db";
 import { PRICE_RANGE, SIZE_RANGE } from "@/lib/rules/clean";
@@ -34,16 +36,17 @@ export default async function HousePage({ params }: PageProps<"/houses/[key]">) 
     <>
       <div className="flex flex-col gap-5">
         <Link href="/houses" className="link flex min-h-11 w-fit items-center gap-2"><Icon name="back" /> All houses</Link>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className="grid items-center gap-x-10 gap-y-7 lg:grid-cols-[1fr_1.05fr]">
           <div>
-            <h1>{house.address}</h1>
-            <p className="mt-1 mb-3 text-lg text-muted">{house.city}, {house.state} {house.values.zip}</p>
+            <h1 className="sm:text-6xl">{house.address}</h1>
+            <p className="mt-2 mb-4 text-lg text-muted">{house.city}, {house.state} {house.values.zip}</p>
             <LotLabel status={lotStatus(house)} />
+            <div className="mt-7 flex flex-wrap gap-3">
+              {isOpen(house) && <Link href={`/review?house=${encodeURIComponent(house.key)}`} className="button">Answer the question</Link>}
+              <HouseVerdict houseKey={house.key} rowIds={house.rowIds} address={house.address} rejected={house.status === "rejected"} />
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {isOpen(house) && <Link href={`/review?house=${encodeURIComponent(house.key)}`} className="button">Answer the question</Link>}
-            <HouseVerdict houseKey={house.key} rowIds={house.rowIds} address={house.address} rejected={house.status === "rejected"} />
-          </div>
+          <Scene status={lotStatus(house)} type={houseType(house.values.property_type)} seed={seedOf(house.key)} className="h-44 w-full rounded-2xl sm:h-60" />
         </div>
         <Notes house={house} />
       </div>
@@ -70,7 +73,7 @@ function Notes({ house }: { house: House }) {
   const notes = [...questions, ...house.notices, ...house.flags];
   if (notes.length === 0) return null;
   return (
-    <ul className="flex max-w-3xl flex-col gap-2 rounded-lg bg-ground p-4">
+    <ul className="flex max-w-3xl flex-col gap-2 rounded-xl bg-waiting-soft p-4">
       {notes.map((note) => <li key={note} className="flex gap-2"><Icon name="warning" className="mt-0.5 size-5 text-waiting-ink" /> {note}</li>)}
     </ul>
   );

@@ -12,8 +12,8 @@ export function SourceList({ trends }: { trends: SourceTrend[] }) {
             <h3 className="font-semibold">{formatSource(trend.source)}</h3>
             <p><span className="font-semibold">{formatPercent(trend.problemRows, trend.rows)}</span> <span className="text-sm text-muted">{trend.problemRows} of {trend.rows} rows</span></p>
           </div>
-          <div aria-hidden className="my-2 h-1.5 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-ink" style={{ width: `${share(trend)}%` }} />
+          <div aria-hidden className="my-2.5 h-2.5 overflow-hidden rounded-full bg-lawn">
+            <div className="h-full border-r-2 border-white bg-waiting" style={{ width: `${share(trend)}%` }} />
           </div>
           <Trend trend={trend} />
         </li>

@@ -31,7 +31,7 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="-mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="break-words">{record.fileName}</h1>
           <p className="mt-2 text-lg text-muted">
@@ -43,13 +43,14 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
         {record.status === "accepted" && <Link href="/review" className="button">Go to review</Link>}
       </div>
 
-      <section aria-labelledby="map-title" className="grid gap-8 lg:grid-cols-[18rem_1fr] lg:gap-12">
+      <section aria-labelledby="map-title" className="grid gap-4 lg:grid-cols-[23rem_minmax(0,1fr)]">
         <h2 id="map-title" className="sr-only">How good this file was</h2>
-        <Quality stats={stats} />
+        <div className="flex flex-col gap-4">
+          <Quality stats={stats} fill={record.status !== "preview"} />
+          {record.status === "preview" && <Effect effect={effect} />}
+        </div>
         <LotMap title="Every house in this file, as it arrived" houses={houses.map(toMapHouse)} canOpen={record.status === "accepted"} motion={record.status === "preview" ? "gather" : undefined} />
       </section>
-
-      {record.status === "preview" && <Effect effect={effect} />}
 
       <section aria-labelledby="fixes-title">
         <h2 id="fixes-title">What we fixed</h2>
@@ -85,7 +86,7 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
       {record.status === "accepted" && (
         <section aria-labelledby="undo-title" className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <div>
-            <h2 id="undo-title" className="text-base sm:text-base">Wrong file?</h2>
+            <h2 id="undo-title" className="text-xl sm:text-xl">Wrong file?</h2>
             <p className="text-muted">You can take it back out of your list.</p>
           </div>
           <UndoImport id={record.id} fileName={record.fileName} />

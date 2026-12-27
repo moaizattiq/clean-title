@@ -6,30 +6,34 @@ const ROWS = [
   { number: 102, address: "234 Poplar St", city: "HOUSTON", price: "12", date: "2026/07/03", doubtful: true },
 ];
 
+/** Drawn like a spreadsheet, because that is where these files come from. */
 export function SamplePeek() {
+  const cell = "border-r border-b border-line px-2.5 py-2.5 last:border-r-0 sm:px-3";
   return (
-    <table className="w-full overflow-hidden rounded-md bg-white text-left text-sm">
-      <caption className="sr-only">Four rows of the sample file</caption>
-      <thead className="text-muted">
-        <tr className="border-b border-line">
-          <th className="hidden py-2 pl-3 font-medium sm:table-cell">Row</th>
-          <th className="py-2 pr-2 pl-3 font-medium">address</th>
-          <th className="px-2 font-medium">city</th>
-          <th className="px-2 font-medium">list_price</th>
-          <th className="hidden pr-3 pl-2 font-medium sm:table-cell">listed_date</th>
-        </tr>
-      </thead>
-      <tbody>
-        {ROWS.map((row) => (
-          <tr key={row.number} className="border-b border-line last:border-0">
-            <td className="hidden pl-3 text-muted sm:table-cell">{row.number}</td>
-            <td className="py-2.5 pr-2 pl-3">{row.address}</td>
-            <td className="px-2">{row.city}</td>
-            <td className="px-2">{row.doubtful ? <mark className="rounded-sm bg-waiting-soft px-1.5 py-0.5 font-medium text-waiting-ink">{row.price}</mark> : row.price}</td>
-            <td className="hidden pr-3 pl-2 whitespace-nowrap sm:table-cell">{row.date}</td>
+    <div className="overflow-hidden rounded-xl bg-white shadow-lift ring-1 ring-line">
+      <table className="w-full border-separate border-spacing-0 text-left text-sm">
+        <caption className="sr-only">Four rows of the sample file</caption>
+        <thead className="bg-street/60">
+          <tr>
+            <th className={`${cell} hidden w-12 font-medium text-muted sm:table-cell`}><span className="sr-only">Row</span></th>
+            <th className={`${cell} font-semibold`}>address</th>
+            <th className={`${cell} font-semibold`}>city</th>
+            <th className={`${cell} font-semibold max-sm:border-r-0`}>list_price</th>
+            <th className={`${cell} hidden font-semibold sm:table-cell`}>listed_date</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="[&>tr:last-child>td]:border-b-0">
+          {ROWS.map((row) => (
+            <tr key={row.number}>
+              <td className={`${cell} hidden bg-street/60 text-right text-muted sm:table-cell`}>{row.number}</td>
+              <td className={cell}>{row.address}</td>
+              <td className={cell}>{row.city}</td>
+              <td className={`${cell} max-sm:border-r-0 ${row.doubtful ? "bg-waiting-soft" : ""}`}>{row.doubtful ? <mark className="bg-transparent font-semibold text-waiting-ink">{row.price}</mark> : row.price}</td>
+              <td className={`${cell} hidden whitespace-nowrap sm:table-cell`}>{row.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

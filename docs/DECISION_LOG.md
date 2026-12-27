@@ -35,6 +35,7 @@ _Moaiz writes this after picking the product._
 | 21 | Decided | A row with shifted columns is rejected and listed, and the rest of the file loads | Stop the whole file | One bad row should not block 200 good ones. |
 | 22 | Decided | A size or ZIP a person turned down cannot come back by itself either | Only prices | One rule for all three is easier to explain. |
 | 23 | Decided | Split a full address typed in one box when city, state and ZIP are all blank | Reject the row | It saves real rows, and it only happens when nothing else could be meant. |
+| 24 | Changed after review | Redesign the screens as a town seen from above, with road signs for scores and cities | Keep the plain version | Moaiz asked for a better look and gave the AI free choice. Each lot is a real house, its roof shows the house type, and an orange sign means a person is needed. |
 
 ## Facts we measured in the seed file
 

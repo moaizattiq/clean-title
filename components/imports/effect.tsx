@@ -11,10 +11,10 @@ export function Effect({ effect }: { effect: FileEffect }) {
   ].filter((line) => line !== false);
 
   return (
-    <section aria-labelledby="effect-title" className="max-w-3xl">
-      <h2 id="effect-title" className="mb-3">What accepting this file does</h2>
+    <section aria-labelledby="effect-title" className="flex-1 rounded-2xl bg-ground p-6 sm:p-7">
+      <h2 id="effect-title" className="mb-3 text-2xl sm:text-2xl">What accepting this file does</h2>
       {lines.length === 0 && <p>Nothing in your list changes.</p>}
-      <ul className="flex list-disc flex-col gap-1.5 pl-5 marker:text-edge">
+      <ul className="flex list-disc flex-col gap-2 pl-5 lg:text-lg marker:text-sign">
         {[...lines, ...effect.notices].map((line) => <li key={line}>{line}</li>)}
       </ul>
     </section>

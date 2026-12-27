@@ -13,7 +13,7 @@ export function ImportList({ imports }: { imports: Item[] }) {
   return (
     <ul className="border-t border-line">
       {imports.map((item) => (
-        <li key={item.id} className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 border-b border-line py-4 hover:bg-ground sm:grid-cols-[1fr_12rem_11rem] sm:px-3">
+        <li key={item.id} className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 border-b border-line py-5 hover:bg-ground sm:grid-cols-[1fr_12rem_11rem] sm:px-3">
           <div className="min-w-0">
             <Link href={item.status === "matching" ? `/imports/${item.id}/columns` : `/imports/${item.id}`}
               className="font-semibold break-words underline decoration-edge underline-offset-4 after:absolute after:inset-0">
@@ -30,7 +30,7 @@ export function ImportList({ imports }: { imports: Item[] }) {
           </p>
           {item.stats && (
             <p className={`text-right ${item.status === "undone" ? "text-muted" : ""}`}>
-              <span className="text-xl font-bold">{formatPercent(item.stats.ready, item.stats.houses)}</span>
+              <span className="font-sign text-2xl leading-tight font-extrabold">{formatPercent(item.stats.ready, item.stats.houses)}</span>
               <span className="block text-sm text-muted">ready on arrival</span>
             </p>
           )}
