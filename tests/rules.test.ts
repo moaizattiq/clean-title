@@ -46,6 +46,11 @@ describe("rule 2: format", () => {
     const [house] = build([{ city: " Dallas " }]).houses;
     expect(house.changes).toContainEqual(expect.objectContaining({ field: "city", from: " Dallas ", to: "Dallas" }));
   });
+  test("spaces around a number are in the history", () => {
+    const [house] = build([{ list_price: " 200000 ", sqft: "1500 " }]).houses;
+    expect(house.changes).toContainEqual(expect.objectContaining({ field: "list_price", from: " 200000 ", to: "200000" }));
+    expect(house.changes).toContainEqual(expect.objectContaining({ field: "sqft", from: "1500 ", to: "1500" }));
+  });
   test("Ft becomes Fort", () => expect(cleanCity(" Ft.  WORTH ")).toBe("fort worth"));
 });
 
