@@ -232,7 +232,7 @@ function joinHouse(rows: CleanRow[], decisions: Decision[]): House {
       const why = field === "zip"
         ? `This ZIP is not in ${state}.`
         : `No believable value. The normal range is ${NORMAL[field]}.`;
-      ask(field, field === "zip" ? "wrong_state" : "not_believable", why, listDoubts(rows, field, why));
+      ask(field, field === "zip" ? "wrong_state" : "not_believable", why, listDoubts(rows, field, field === "zip" ? "Belongs to another state" : "Outside the normal range"));
     } else if (field === "zip") {
       flags.push("ZIP missing");
     } else {
@@ -316,9 +316,9 @@ function listOptions(rows: CleanRow[], field: (typeof ASK_FIELDS)[number]): Opti
     .map((value) => toOption(value, rows.filter((row) => String(row.values[field]) === value), field, []));
 }
 
-function listDoubts(rows: CleanRow[], field: (typeof ASK_FIELDS)[number], why: string): Option[] {
+function listDoubts(rows: CleanRow[], field: (typeof ASK_FIELDS)[number], warning: string): Option[] {
   const values = [...new Set(rows.flatMap((row) => row.doubts[field] ?? []))];
-  return values.map((value) => toOption(value, rows.filter((row) => row.doubts[field] === value), field, [why]));
+  return values.map((value) => toOption(value, rows.filter((row) => row.doubts[field] === value), field, [warning]));
 }
 
 function toOption(value: string, rows: CleanRow[], field: string, warnings: string[]): Option {

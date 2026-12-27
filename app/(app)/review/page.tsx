@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/server/session";
 import { loadWorkspace } from "@/lib/server/workspace";
 
 const ORDER: AskField[] = ["list_price", "sqft", "zip", "city"];
-const rank = (house: House) => ORDER.indexOf(house.questions[0].field);
+/** Prices first, and within each field the houses with a real choice come first. */
+const rank = ({ questions: [question] }: House) => ORDER.indexOf(question.field) * 2 + (question.reason === "disagree" ? 0 : 1);
 
 export default async function ReviewPage() {
   const user = await requireUser();

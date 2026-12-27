@@ -12,6 +12,8 @@ export function ReviewCard({ house, onSkip }: Props) {
   const [message, setMessage] = useState("");
   const [typed, setTyped] = useState("");
   const [pending, startTransition] = useTransition();
+  // A value we do not believe can still be used, but it should not look like the suggested answer.
+  const doubtful = question.reason === "not_believable" || question.reason === "wrong_state";
   const target = { houseKey: house.key, rowIds: house.rowIds };
 
   const send = (input: Parameters<typeof decideAction>[0]) =>
@@ -32,9 +34,9 @@ export function ReviewCard({ house, onSkip }: Props) {
             {option.sources.length > 0 && <p className="text-sm text-muted">From {option.sources.join(", ")}</p>}
             {option.warnings.map((warning) => <p key={warning} className="text-sm text-danger">{warning}</p>)}
           </div>
-          <button disabled={pending} className="button"
+          <button disabled={pending} className={doubtful ? "button-plain" : "button"}
             onClick={() => send({ ...target, action: "approve", field: question.field, value: option.value })}>
-            Use {formatValue(question.field, option.value)}
+            {doubtful ? "Use anyway" : `Use ${formatValue(question.field, option.value)}`}
           </button>
         </div>
       ))}

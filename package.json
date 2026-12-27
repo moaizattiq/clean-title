@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mts",
+    "db:check": "node --env-file-if-exists=.env.local scripts/check-db.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -35,7 +36,6 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
