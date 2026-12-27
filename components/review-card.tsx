@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { decideAction } from "@/app/actions";
+import { decideAction } from "@/lib/server/actions";
 import { formatValue } from "@/lib/format";
 import type { House } from "@/lib/rules/types";
 

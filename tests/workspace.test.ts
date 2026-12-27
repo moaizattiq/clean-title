@@ -9,8 +9,8 @@ import { exportChanges, exportHouses } from "@/lib/rules/export-csv";
 import { acceptImport, cancelImport, listImports, loadImport, loadWorkspace, saveDecision, saveImport, type Db } from "@/lib/server/workspace";
 
 const sample = readFileSync("public/samples/messy-properties.csv", "utf8");
-const maria = { id: "11111111-1111-4111-8111-111111111111", name: "Maria" };
-const omar = { id: "22222222-2222-4222-8222-222222222222", name: "Omar" };
+const maria = { id: "11111111-1111-4111-8111-111111111111", name: "Maria", isDemo: true };
+const omar = { id: "22222222-2222-4222-8222-222222222222", name: "Omar", isDemo: true };
 let db: Db;
 
 beforeEach(async () => {

@@ -207,7 +207,7 @@ function joinHouse(rows: CleanRow[], decisions: Decision[]): House {
   const log = (rowId: string | null, field: HouseField, from: string | null, to: string | null, rule: RuleId, why: string) =>
     changes.push({ houseKey, field, from, to, rule, why, rowId, by: null, at: null });
   const ask = (field: AskField, reason: AskReason, why: string, options: Option[]) =>
-    questions.push({ houseKey, field, reason, why, options, rowIds });
+    questions.push({ houseKey, field, reason, why, options, holds: true, current: null, rowIds });
 
   if (cityFix.kind === "unknown") flags.push(`"${city}" is not on the US city list`);
   if (cityFix.kind === "unclear") {
@@ -300,7 +300,7 @@ function joinHouse(rows: CleanRow[], decisions: Decision[]): House {
   }
 
   const status = rejected ? "rejected" : open.length > 0 ? "waiting" : "ready";
-  return { key: houseKey, address, city, state, values, status, flags, questions: open, rowIds, changes };
+  return { key: houseKey, address, city, state, values, status, flags, notices: [], questions: open, rowIds, changes };
 }
 
 function setValue(values: HouseValues, field: HouseField, value: string | null) {

@@ -9,7 +9,16 @@ export type ColumnMatches = Record<string, Field>;
 export type RawRow = Record<string, string>;
 
 export type ReadResult =
-  | { ok: true; headings: string[]; matches: ColumnMatches; rows: RawRow[] }
+  | {
+      ok: true;
+      headings: string[];
+      matches: ColumnMatches;
+      /** Headings we could not match. A person checks these before the file is read. */
+      unknown: string[];
+      /** Fields the file must have that nothing matches yet. */
+      missing: Field[];
+      rows: RawRow[];
+    }
   | { ok: false; message: string };
 
 const headingKey = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
@@ -20,15 +29,13 @@ export function readCsv(text: string): ReadResult {
   const headings = meta.fields ?? [];
   const matches = matchHeadings(headings);
   const missing = REQUIRED_FIELDS.filter((field) => !Object.values(matches).includes(field));
-  if (missing.length > 0) {
-    return { ok: false, message: `This file is missing these columns: ${missing.join(", ")}.` };
-  }
   if (data.length === 0) return { ok: false, message: "This file has headings but no rows." };
   if (data.length > MAX_ROWS) {
     return { ok: false, message: `This file has ${data.length} rows. The limit is ${MAX_ROWS}.` };
   }
   const rows = data.map((row) => Object.fromEntries(headings.map((heading) => [heading, row[heading] ?? ""])));
-  return { ok: true, headings, matches, rows };
+  const unknown = headings.filter((heading) => !(heading in matches));
+  return { ok: true, headings, matches, unknown, missing, rows };
 }
 
 export function matchHeadings(headings: string[]): ColumnMatches {

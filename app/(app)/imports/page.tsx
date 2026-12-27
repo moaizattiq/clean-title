@@ -5,7 +5,7 @@ import { formatPercent } from "@/lib/format";
 import { requireUser } from "@/lib/server/session";
 import { listImports } from "@/lib/server/workspace";
 
-const STATUS = { preview: "Not accepted yet", accepted: "Accepted", undone: "Undone" };
+const STATUS = { matching: "Columns need checking", preview: "Not accepted yet", accepted: "Accepted", undone: "Undone" };
 
 export default async function ImportsPage() {
   const user = await requireUser();
@@ -21,7 +21,8 @@ export default async function ImportsPage() {
           <li key={item.id} className="card flex flex-wrap items-center justify-between gap-2">
             <Link href={`/imports/${item.id}`} className="font-semibold underline">{item.fileName}</Link>
             <span className="text-sm text-muted">
-              {STATUS[item.status]} · {formatPercent(item.stats.ready, item.stats.houses)} ready on arrival
+              {STATUS[item.status]}
+              {item.stats && ` · ${formatPercent(item.stats.ready, item.stats.houses)} ready on arrival`}
             </span>
           </li>
         ))}

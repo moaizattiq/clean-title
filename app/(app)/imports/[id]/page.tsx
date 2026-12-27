@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { acceptImportAction, cancelImportAction } from "@/app/actions";
+import { acceptImportAction, cancelImportAction } from "@/lib/server/actions";
 import { getDb } from "@/db";
 import { formatPercent } from "@/lib/format";
 import { FIELD_NAMES } from "@/lib/rules/build-houses";
