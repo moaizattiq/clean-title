@@ -1,0 +1,36 @@
+# AI Log
+
+## Tools I used
+
+- Claude Code (Claude Opus 5.6): read the brief, measured the seed file with a script, researched the problem, wrote the plan.
+- Skills used in Claude Code: Superpowers, Ponytail, Matt Pocock's skills, BMad, UI/UX Pro Max, Taste, Impeccable, Karpathy guidelines, and 8 from ECC.
+- Claude Opus 5.6 (two copies) and GPT-6-Luna in Codex: separate reviews of the plan. Scores: 74, 74 and 46 out of 100. Full text is in `reviews/`.
+
+## Three prompts that mattered
+
+1. The opening prompt: read everything, research, and compare options before writing any code. Output: this log, the decision log, and three product ideas.
+2. Choosing the import gate from three options. Output: a timed plan, with the rules listed for approval before any code.
+3. Moaiz asked whether a real public list could test the system. Then he asked for a list from New Western's own area. Output: checks against New York City and Irving, TX records. New York exposed a gap in the address rule.
+
+## Where the AI was wrong
+
+| # | What it said | How it was caught | What changed |
+| --- | --- | --- | --- |
+| 1 | An AI-written search summary said a New Western agent job posting lists working out ARV and repair costs as part of the job. | Claude Code opened all three agent postings in the results and searched for the words. None of them says it. | Dropped the claim. Sources get opened before they are quoted. |
+| 2 | Claude Code's address rule only covered the six street endings in the seed file. It treated "135th Street" and "135 Street" as different streets. | Moaiz asked for a test on real public data. On 1,788 real New York City homes the rule found only 73.9%. | Proposed a new rule. It scored 93.4% on those homes and 93.8% on 1,689 homes we had not looked at. |
+| 3 | Claude Code's plan said "a tie is left blank" for every small conflict. That would have erased the listing date on all 30 houses with more than one row. | Both Opus reviewers ran the rule on the sample file. Claude Code then checked it and got the same 30. | Listing date now comes from the newest row. |
+| 4 | Claude Code's plan let a later file replace a price a person had picked, if it was within 20%. | Both Opus reviewers gave an example: pick $341,000, next file says $345,000. | A person's price never changes without asking. |
+| 5 | Claude Code's city typo rule could change one real city into another, such as Justin, TX into Austin, TX. | All three reviewers raised it. | Real cities on the US Census list are never changed. |
+| 6 | Claude Code called the plan reviews "blind". One Opus reviewer reported that its session had opened with excerpts of our earlier planning answers. | The reviewer said so in its report. | We treat the two Opus reviews as independent, not fully blind. |
+
+## How I verified the work
+
+- Counts in the decision log come from a script run on the original file, not from an AI reading it by eye.
+
+## What I did without AI
+
+_Moaiz writes this._
+
+## Full history
+
+_Export the Claude Code transcript at the end. Read it for private information before it goes in the public repo, and say here if anything was removed._
