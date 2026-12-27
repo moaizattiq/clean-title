@@ -89,7 +89,7 @@ export function cleanRow(original: SourceRow, { dateOrders, knownCities, pickedC
       leaveOut(field, "format", "Not a number we can read for sure, so it counts as missing");
       return null;
     }
-    if (Number.isNaN(Number(raw(field)))) {
+    if (Number.isNaN(Number(raw(field))) || row.values[field] !== raw(field)) {
       fix(field, String(value), "format", "Same number, written as plain digits");
     }
     return value;

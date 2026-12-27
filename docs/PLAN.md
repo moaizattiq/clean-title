@@ -22,7 +22,7 @@ All rules are plain code. No AI decides anything about the data. For the video, 
 | # | Rule | Example |
 | --- | --- | --- |
 | 1 | **Same house** = same cleaned address + city + state. Cleaning ignores capitals, extra spaces, periods and commas; shortens street endings and directions; treats "135th" and "135" alike, and "Apt 4", "#4" and "Unit 4" alike. Different units are different homes. The file's `id` column is never used. | "1238 Ash Drive" = "1238 ASH DR" |
-| 2 | **Clean the format** when the meaning stays the same: capitals, spaces, "$144,000.0", "1,575 sqft", ZIP+4 cut to 5 digits, "Ft" to "Fort". | `$144,000.0` → `144000` |
+| 2 | **Clean the format** when the meaning stays the same: capitals, spaces, "$144,000.0", "1,575 sqft", ZIP+4 cut to 5 digits, "Ft" to "Fort", "475k" to 475000, "Mich." to MI. A full address in one box is split when city, state and ZIP are all blank. | `$144,000.0` → `144000` |
 | 3 | **City typo.** Real city names (US Census list, by state) are never changed. A name that is not real, and is one letter off from exactly one city in this file or the saved houses, is fixed. If two cities are possible, ask a person. If none is close, keep it with a note. | "Kansas Cty" → "Kansas City"; Austin and Justin both stay |
 | 4 | **Dates.** Year-first is read as is. For other styles, look at every date in the file with that separator. A first number over 12 means day first; a second number over 12 means month first. If the file shows neither or both, leave unclear dates blank with a note. | `17-11-2026` shows dashes are day first |
 | 5 | **Fill a gap** from another row of the same house when all its believable values are exactly equal. | 3240 Elm Ct: $9,999,999 replaced by $128,000 |
@@ -49,7 +49,7 @@ A house with two problems waits until both are decided.
 
 | # | Rule |
 | --- | --- |
-| 12 | A row with no usable address, city or state is rejected and listed, because we cannot tell which house it is. |
+| 12 | A row with no usable address, city or state is rejected and listed, because we cannot tell which house it is. So is a row with more values than headings, because its columns have shifted. |
 
 ### Later files
 
@@ -57,8 +57,8 @@ A house with two problems waits until both are decided.
 | --- | --- |
 | 13 | A new price goes through by itself only if **no person has decided this house's price**, its listing date is newer, and it is within 20% (20% exactly is allowed) of the first accepted price. |
 | 14 | Any other different price, size or ZIP asks a person. The old value stays trusted and exported, marked "change pending", until they decide. |
-| 15 | If the price is one a person already turned down, their pick stays, nothing is asked, and the house shows a notice: "A new file says $322,000 again. We kept Maria's $341,000." |
-| 16 | A later file may fill a gap. The same file twice is stopped with a link to the first import, unless that import was undone. |
+| 15 | If the price, size or ZIP is one a person already turned down, their pick stays, nothing is asked, and the house shows a notice: "A new file says $322,000 again. We kept Maria's $341,000." |
+| 16 | A later file may fill a gap. A value we do not believe is ignored and logged when we already have a good one, as in rule 5. The same file twice is stopped with a link to the first import, unless that import was undone. |
 
 **Quality numbers, using only that file's own rows and saved when it is accepted:**
 - **Ready on arrival** = houses that needed no person ÷ all houses in the file. This is the big percentage.
@@ -106,7 +106,7 @@ Rows with any bad or missing price, size, ZIP, beds or baths, by source: legacy 
 
 ## 4. How it works inside
 
-**Stack:** Next.js, TypeScript, Supabase (PostgreSQL and login), Drizzle, Tailwind with shadcn/ui, Motion, Papa Parse, Vitest, Playwright. Hosted on Vercel.
+**Stack:** Next.js, TypeScript, Supabase (PostgreSQL and login), Drizzle, Tailwind, Papa Parse, Vitest, Playwright. Hosted on Vercel.
 
 **Saved data.** Original rows are never changed. Decisions are only added. The clean list is rebuilt from both each time.
 
