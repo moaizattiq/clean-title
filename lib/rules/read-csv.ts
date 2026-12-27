@@ -92,10 +92,13 @@ export function readCsv(original: string): ReadResult {
   const cell = (row: RawRow, heading: string) => (Object.hasOwn(row, heading) ? row[heading] : "");
   // A comma at the end of every line makes a last column with no name and no values. It is dropped.
   const headings = (meta.fields ?? []).filter((heading) => heading.trim() !== "" || data.some((row) => cell(row, heading).trim() !== ""));
+  const extraValues = (row: RawRow) => (row as unknown as { __parsed_extra?: string[] }).__parsed_extra ?? [];
+  // Some programs end every row with a comma. That is harmless, unlike extra values in only some rows.
+  const endsWithComma = data.every((row) => extraValues(row).length === 1 && extraValues(row)[0].trim() === "");
   const rows = data.map((row) => {
-    const { __parsed_extra: extra = [] } = row as unknown as { __parsed_extra?: string[] };
+    const extra = extraValues(row);
     const cells = headings.map((heading) => [heading, cell(row, heading)]);
-    return Object.fromEntries(extra.some((value) => value.trim() !== "") ? [...cells, [EXTRA, extra.join(",")]] : cells);
+    return Object.fromEntries(extra.length > 0 && !endsWithComma ? [...cells, [EXTRA, extra.join(",")]] : cells);
   });
   const matches = matchHeadings(headings);
   const unknown = headings.filter((heading) => !Object.hasOwn(matches, heading));

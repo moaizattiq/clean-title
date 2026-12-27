@@ -350,7 +350,7 @@ test("the week 2 file works after the sample: one notice, a trend for each sourc
   const week2 = await saveImport(db, maria, "week-2.csv", readFileSync("public/samples/week-2.csv", "utf8"));
   if (!week2.ok) throw new Error(week2.message);
   const preview = (await loadImport(db, maria.id, week2.id))!;
-  expect(preview.effect).toMatchObject({ newHouses: 3, newQuestions: 1, notices: [expect.stringContaining("We kept Maria's $341,000")] });
+  expect(preview.effect).toMatchObject({ newHouses: 3, nowWaiting: 1, answered: 2, newQuestions: 1, notices: [expect.stringContaining("We kept Maria's $341,000")] });
   expect(preview.trends.every((trend) => trend.previous !== null)).toBe(true);
   await acceptImport(db, maria.id, week2.id);
   expect((await loadWorkspace(db, maria.id)).houses).toHaveLength(123);

@@ -302,8 +302,8 @@ describe("what a file would change", () => {
     const after = build([[{}, { address: "2 A St" }, { address: "3 A St" }],
       [newer({ list_price: "290000", listed_date: "2026-05-01" }), newer({ address: "2 A St", list_price: "195000" }), { address: "3 A St" },
         { address: "9 New St", list_price: "" }]]).houses;
-    expect(describeEffect(before, after)).toEqual({ newHouses: 1, updatedHouses: 1, newQuestions: 1, notices: [] });
-    expect(describeEffect(after, after)).toEqual({ newHouses: 0, updatedHouses: 0, newQuestions: 0, notices: [] });
+    expect(describeEffect(before, after)).toEqual({ newHouses: 1, updatedHouses: 1, nowWaiting: 1, answered: 0, newQuestions: 1, notices: [] });
+    expect(describeEffect(after, after)).toEqual({ newHouses: 0, updatedHouses: 0, nowWaiting: 0, answered: 0, newQuestions: 0, notices: [] });
   });
   test("a notice says which house it is about", () => {
     const pick = [decide({})];

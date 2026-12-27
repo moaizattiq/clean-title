@@ -1,32 +1,67 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ReviewQueue } from "@/components/review-queue";
+import { toMapHouse, wasDecided } from "@/components/describe";
+import { Downloads } from "@/components/downloads";
+import { LotMap } from "@/components/lot-map";
+import { DoneHeading } from "@/components/review/done-heading";
+import { ReviewQueue } from "@/components/review/review-queue";
+import { isOpen, type Ranges, type ReviewHouse } from "@/components/review/types";
 import { getDb } from "@/db";
+import { count } from "@/lib/format";
+import { PRICE_RANGE, SIZE_RANGE } from "@/lib/rules/clean";
 import type { AskField, House } from "@/lib/rules/types";
 import { requireUser } from "@/lib/server/session";
 import { loadWorkspace } from "@/lib/server/workspace";
 
+export const metadata: Metadata = { title: "Review" };
+
+const RANGES: Ranges = { list_price: PRICE_RANGE, sqft: SIZE_RANGE };
 const ORDER: AskField[] = ["list_price", "sqft", "zip", "city"];
-/** Prices first, and within each field the houses with a real choice come first. */
-const rank = ({ questions: [question] }: House) => ORDER.indexOf(question.field) * 2 + (question.reason === "disagree" ? 0 : 1);
 
-export default async function ReviewPage() {
+/** Decided houses first, then prices, and within each field the houses with a real choice come first. */
+function rank(house: House) {
+  if (!isOpen(house)) return -1;
+  const [{ field, reason }] = house.questions;
+  return ORDER.indexOf(field) * 2 + (reason === "disagree" || reason === "later_change" ? 0 : 1);
+}
+
+const forReview = ({ key, address, city, state, status, values, rowIds, questions }: House): ReviewHouse =>
+  ({ key, address, city, state, status, values, rowIds, questions });
+
+export default async function ReviewPage({ searchParams }: PageProps<"/review">) {
   const user = await requireUser();
-  const { houses, stats } = await loadWorkspace(getDb(), user.id);
-  const waiting = houses.filter((house) => house.status === "waiting").sort((a, b) => rank(a) - rank(b));
+  const { house: start } = await searchParams;
+  const { houses } = await loadWorkspace(getDb(), user.id);
+  const queue = houses.filter((house) => isOpen(house) || wasDecided(house)).sort((a, b) => rank(a) - rank(b));
 
-  return (
-    <>
-      <h1 className="text-3xl font-bold">Review</h1>
-      {houses.length === 0 ? (
-        <p>There is nothing to review yet. <Link href="/imports" className="underline">Import a file first.</Link></p>
-      ) : waiting.length === 0 ? (
-        <p>Every house is decided. <Link href="/imports" className="underline">Download your clean list.</Link></p>
-      ) : (
-        <>
-          <p className="text-muted">{stats.waiting - waiting.length} of {stats.waiting} decided</p>
-          <ReviewQueue houses={waiting} />
-        </>
-      )}
-    </>
-  );
+  if (houses.length === 0) {
+    return (
+      <div className="flex max-w-prose flex-col items-start gap-4">
+        <h1>Nothing to review yet</h1>
+        <p className="text-lg text-muted">Accept a file first. Houses with a missing or doubtful price or size will wait for you here.</p>
+        <Link href="/imports" className="button">Go to imports</Link>
+      </div>
+    );
+  }
+
+  if (!queue.some(isOpen)) {
+    const ready = houses.filter((house) => house.status === "ready").length;
+    const rejected = houses.filter((house) => house.status === "rejected").length;
+    return (
+      <>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <DoneHeading />
+            <p className="mt-2 text-lg text-muted">
+              {count(ready, "house is", "houses are")} ready to export{rejected > 0 && `, and you rejected ${rejected}`}.
+            </p>
+          </div>
+          <Downloads main />
+        </div>
+        <LotMap title="Every house in your list" houses={houses.map(toMapHouse)} canOpen motion="celebrate" />
+      </>
+    );
+  }
+
+  return <ReviewQueue houses={queue.map(forReview)} start={typeof start === "string" ? start : null} ranges={RANGES} />;
 }
