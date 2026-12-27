@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { buildHouses } from "@/lib/rules/build-houses";
 import { describeEffect, sourceTrends } from "@/lib/rules/compare";
-import type { Decision, Field, House, Stats } from "@/lib/rules/types";
+import { applyMatches, readCsv } from "@/lib/rules/read-csv";
+import type { Decision, Field, House, ImportInput, Stats } from "@/lib/rules/types";
 import { file } from "./helpers";
 
 type Row = Partial<Record<Field, string>>;
@@ -266,6 +268,26 @@ describe("a person's city choice", () => {
     const price = decide({ houseKey: key, value: "210000", rowIds: ["import-1:3"], at: "2026-01-01T00:00:00Z" });
     expect(find(build([rows], [price, city]).houses)).toMatchObject({ status: "ready", values: { list_price: 210000 } });
   });
+  test("does not touch a typo that an earlier file already fixed", () => {
+    const fixed = [{ city: "Justin", address: "1 A St" }, { city: "Xustin", address: "2 A St" }];
+    const unclear = [{ city: "Austin", address: "3 A St" }, { city: "Xustin", address: "2 A St" }];
+    const pick = decide({ houseKey: key, field: "city", value: "Austin", rowIds: ["import-2:2"] });
+    const cities = build([fixed, unclear], [pick]).houses.filter((h) => h.address === "2 A St").map((h) => [h.city, h.rowIds]);
+    expect(cities).toEqual([["Justin", ["import-1:2"]], ["Austin", ["import-2:2"]]]);
+  });
+  test("stays after another file is undone", () => {
+    const pick = decide({ houseKey: key, field: "city", value: "Justin", rowIds: ["import-1:2"] });
+    const { houses } = build([[{ city: "Austin", address: "3 A St" }, { city: "Xustin", address: "2 A St" }]], [pick]);
+    expect(find(houses).city).toBe("Justin");
+  });
+  test("asks again when it joins a house whose price that person had not seen", () => {
+    const joined: Row[] = [{ city: "Austin", address: "2 A St" }, { city: "Justin", address: "3 A St" }, { city: "Xustin", address: "2 A St", list_price: "210000" }];
+    const price = decide({ houseKey: key, value: "210000", rowIds: ["import-1:3"], at: "2026-01-01T00:00:00Z" });
+    const house = find(build([joined], [price, city]).houses);
+    expect(house.values.list_price).toBe(210000);
+    expect(house.questions[0]).toMatchObject({ field: "list_price", current: "210000", holds: false });
+    expect(house.questions[0].options.map((o) => o.value)).toEqual(["210000", "200000"]);
+  });
   test("counts for later files too", () => {
     const later = [newer({ city: "xustin", address: "2 A St", list_price: "205000" })];
     const { houses } = build([rows, later], [city]);
@@ -298,5 +320,56 @@ describe("what a file would change", () => {
       { ...legacy(10, 2), previous: { rows: 8, problemRows: 4 } },
       { ...agent, source: "New", previous: null },
     ]);
+  });
+});
+
+describe("the week 2 sample file", () => {
+  const load = (name: string): ImportInput => {
+    const result = readCsv(readFileSync(`public/samples/${name}.csv`, "utf8"));
+    if (!result.ok) throw new Error(result.message);
+    const rows = result.rows.map((row, i) => ({ id: `${name}:${i + 1}`, rowNumber: i + 1, values: applyMatches(row, result.matches) }));
+    return { id: name, fileName: `${name}.csv`, rows };
+  };
+  const [first, second] = [load("messy-properties"), load("week-2")];
+  const before = buildHouses([first], []);
+  const after = buildHouses([first, second], []);
+  const at = (address: string, houses = after.houses) => houses.find((h) => h.address === address)!;
+
+  test("three new houses, one new question and no notices yet", () => {
+    expect(second.rows).toHaveLength(36);
+    expect(describeEffect(before.houses, after.houses)).toMatchObject({ newHouses: 3, newQuestions: 1, notices: [] });
+    expect(after.houses).toHaveLength(123);
+    expect(after.rejectedRows).toEqual([]);
+  });
+  test("two small price changes go through", () => {
+    const changed = after.houses.flatMap((h) => h.changes.filter((c) => c.rule === "later_price").map((c) => [h.address, c.from, c.to]));
+    expect(changed).toEqual([["6353 Hickory Ln", "287000", "279000"], ["5718 Elm Blvd", "428000", "415000"]]);
+  });
+  test("one big price jump asks, and the old price stays", () => {
+    expect(at("5139 Elm St")).toMatchObject({
+      status: "ready", values: { list_price: 321000 }, questions: [{ reason: "later_change", holds: false, current: "321000" }],
+    });
+    expect(after.houses.filter((h) => h.flags.includes("Change pending"))).toHaveLength(1);
+  });
+  test("$322,000 for 4347 Ash Ave comes back", () => {
+    expect(at("4347 Ash Ave").status).toBe("waiting");
+    const ash = at("4347 Ash Ave", before.houses);
+    const pick = decide({ houseKey: ash.key, rowIds: ash.rowIds, value: "341000" });
+    const effect = describeEffect(buildHouses([first], [pick]).houses, buildHouses([first, second], [pick]).houses);
+    expect(effect.notices).toEqual(["4347 Ash Ave, Indianapolis: A new file says $322,000 again. We kept Maria's $341,000."]);
+    expect(at("4347 Ash Ave", buildHouses([first, second], [pick]).houses)).toMatchObject({ status: "ready", questions: [], values: { list_price: 341000 } });
+  });
+  test("four missing ZIPs, a price and a size are filled", () => {
+    const filled = (field: "zip" | "list_price" | "sqft") =>
+      before.houses.filter((h) => h.values[field] === null && at(h.address).values[field] !== null).map((h) => [h.address, at(h.address).values[field]]);
+    expect(filled("zip")).toEqual([["9487 Oak Dr", "77098"], ["6314 Magnolia Ct", "76147"], ["4451 Sycamore Ct", "76164"], ["5812 Poplar St", "64147"]]);
+    expect(filled("list_price")).toEqual([["234 Poplar St", 256000]]);
+    expect(filled("sqft")).toEqual([["4044 Elm St", 1983]]);
+  });
+  test("Legacy got better and Partner Feed got worse", () => {
+    const trends = sourceTrends(buildHouses([second], []).stats, [before.stats]);
+    const row = (source: string) => trends.find((trend) => trend.source === source);
+    expect(row("Legacy")).toMatchObject({ rows: 8, problemRows: 1, previous: { rows: 39, problemRows: 21 } });
+    expect(row("Partner Feed")).toMatchObject({ rows: 8, problemRows: 5, previous: { rows: 31, problemRows: 10 } });
   });
 });

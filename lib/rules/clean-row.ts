@@ -31,7 +31,7 @@ export const houseKeyOf = (address: string, city: string, state: string) => `${a
 export type RowContext = {
   dateOrders: Record<string, DateOrder>;
   knownCities: Map<string, Set<string>>;
-  pickedCities: Map<string, string>;
+  pickedCities: Map<string, { city: string; rowIds: string[] }>;
 };
 
 /** Cleans one row on its own (rules 2, 3, 4, 7, 10 and 12). */
@@ -60,9 +60,11 @@ export function cleanRow(row: SourceRow, { dateOrders, knownCities, pickedCities
   fix("address", address, "format", "Same address, written our usual way");
   fix("state", state, "format", "Same state, written as a 2-letter code");
 
-  // Rule 3. A city a person already picked for this house wins.
+  // Rule 3. A person's pick wins for the rows they saw, and for any row we cannot fix alone.
+  const ownFix = fixCity(cityText, state, knownCities.get(state) ?? new Set());
   const picked = pickedCities.get(houseKeyOf(address, cityText, state));
-  const cityFix: CityFix = picked ? { kind: "ok", city: picked } : fixCity(cityText, state, knownCities.get(state) ?? new Set());
+  const usePicked = picked && (picked.rowIds.includes(row.id) || ownFix.kind !== "fixed");
+  const cityFix: CityFix = usePicked ? { kind: "ok", city: picked.city } : ownFix;
   const city = cityFix.city;
   if (cityFix.kind === "fixed") {
     fix("city", cityLabel(city), "city_typo", "Not a real city, and one letter off from only one city we know");

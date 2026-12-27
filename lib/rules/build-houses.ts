@@ -77,14 +77,15 @@ function findRealCities(file: ImportInput, houses: Map<string, HouseSoFar>): Map
 
 /** Picking a city changes a house's key, so answers given under the old key must follow it. */
 function readCityChoices(decisions: Decision[]) {
-  const pickedCities = new Map<string, string>();
-  for (const { field, houseKey, value } of decisions) {
+  const pickedCities = new Map<string, { city: string; rowIds: string[] }>();
+  for (const { field, houseKey, value, rowIds } of decisions) {
     const city = field === "city" && value ? cleanCity(value) : null;
-    if (city) pickedCities.set(houseKey, city);
+    if (city) pickedCities.set(houseKey, { city, rowIds });
   }
   const currentKey = (key: string) => {
     const [address, , state] = key.split("|");
-    return pickedCities.has(key) ? `${address}|${pickedCities.get(key)}|${state}` : key;
+    const picked = pickedCities.get(key);
+    return picked ? `${address}|${picked.city}|${state}` : key;
   };
   return { pickedCities, currentKey };
 }
