@@ -22,6 +22,8 @@
 | 4 | Claude Code's plan let a later file replace a price a person had picked, if it was within 20%. | Both Opus reviewers gave an example: pick $341,000, next file says $345,000. | A person's price never changes without asking. |
 | 5 | Claude Code's city typo rule could change one real city into another, such as Justin, TX into Austin, TX. | All three reviewers raised it. | Real cities on the US Census list are never changed. |
 | 6 | Claude Code called the plan reviews "blind". One Opus reviewer reported that its session had opened with excerpts of our earlier planning answers. | The reviewer said so in its report. | We treat the two Opus reviews as independent, not fully blind. |
+| 7 | Claude Code's first version of the rules removed spaces around 9 city names without logging the change. That breaks our promise that every change is explained. | The sample-file test expected 66 city fixes and got 57. | The original text is now always compared, and a new test covers it. |
+| 8 | Claude Code replaced the project's settings file and switched off the styling tool by accident. | A warning in the build output. | The setting is back, and the built styles were checked. |
 
 ## How I verified the work
 
