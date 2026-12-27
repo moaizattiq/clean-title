@@ -44,3 +44,5 @@ next-env.d.ts
 # local tools
 .claude/
 .vercel
+test-results/
+playwright-report/
