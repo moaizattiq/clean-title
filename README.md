@@ -2,6 +2,8 @@
 
 An import gate for messy property files. It joins duplicate houses, fixes what it can explain, and asks a person about the rest.
 
+**Live:** https://clean-title.vercel.app (type a name and press "Try the demo", no account needed)
+
 Built for New Western's intern build challenge, Track 3 (Messy Property Data). Work in progress.
 
 ## Run it
