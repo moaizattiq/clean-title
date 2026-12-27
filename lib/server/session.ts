@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NAME_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
-import type { User } from "./workspace";
+import { plainText, type User } from "./workspace";
 
 export async function getSupabase() {
   const store = await cookies();
@@ -25,7 +25,7 @@ export async function getSupabase() {
 export async function getUser(): Promise<User | null> {
   const { data } = await (await getSupabase()).auth.getClaims();
   if (!data) return null;
-  const name = (await cookies()).get(NAME_COOKIE)?.value.trim().slice(0, 40);
+  const name = plainText((await cookies()).get(NAME_COOKIE)?.value ?? "", 40);
   return { id: data.claims.sub, name: name || "Unnamed reviewer", isDemo: data.claims.is_anonymous === true };
 }
 
