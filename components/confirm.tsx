@@ -30,7 +30,7 @@ export function Confirm({ open, openClass = "button-plain", title, children, con
     <>
       <button type="button" className={openClass} onClick={() => { setMessage(""); dialog.current?.showModal(); }}>{open}</button>
       <dialog ref={dialog} aria-labelledby={titleId}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-white p-6 text-ink backdrop:bg-ink/40">
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-7 text-ink backdrop:bg-sign-deep/60">
         <h2 id={titleId}>{title}</h2>
         <div className="mt-3 text-muted">{children}</div>
         <p role="alert" className="error mt-3">{message}</p>

@@ -53,7 +53,7 @@ export default async function HousesPage({ searchParams }: PageProps<"/houses">)
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           {FILTERS.map(({ id, label, has }) => (
             <Link key={id} href={housesHref({ q, show: id })} aria-current={id === filter.id ? "true" : undefined} scroll={false}
-              className="flex min-h-11 items-center gap-2 rounded-md border border-line px-2.5 font-medium hover:border-ink sm:px-3.5 aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-white">
+              className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-2.5 font-semibold hover:border-sign sm:px-3.5 aria-[current]:border-sign aria-[current]:bg-sign aria-[current]:text-white">
               {label} <span className="font-normal">{formatNumber(searched.filter(has).length)}</span>
             </Link>
           ))}

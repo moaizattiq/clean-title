@@ -34,6 +34,7 @@
 | 13 | Claude Code removed spaces around numbers without logging it, the same slip as mistake 7. | GPT-6-Luna's review of the rules code. | Fixed with a test. |
 | 14 | The import page said "3 houses will wait" for the week 2 file. Only 1 would, and the file answered 2 others. The screens agent and the rules agent each did their part right, but not together. | Claude Code checked the sentence against the real numbers while clicking through. | The page now counts from the real before and after. |
 | 15 | A price typed as $144,000 without quotes could shift a row and give a house "1500 beds" when the value left over was blank. | A made-up broker file uploaded in the browser. | The row is rejected with the reason, and a test covers it. |
+| 16 | Claude Code's redesign made new pages open slightly scrolled down, and cropped the house picture on wide screens. | Pictures of every screen at desktop and phone size. | Both are fixed, and every screen passed an automated accessibility check. |
 
 ## How I verified the work
 

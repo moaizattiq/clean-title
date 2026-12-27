@@ -16,11 +16,11 @@ type Props = {
 
 export function OptionTile({ field, value, label, doubtful = false, sources = [], rows = 0, warnings = [], checked, onPick }: Props) {
   return (
-    <label className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${checked ? "border-ink outline outline-ink" : doubtful ? "border-line hover:border-edge" : "border-edge hover:border-ink"}`}>
-      <input type="radio" name="answer" value={value} checked={checked} onChange={onPick} className={`size-5 shrink-0 ${doubtful ? "mt-0.5" : "mt-1.5"}`} />
+    <label className={`flex cursor-pointer gap-4 rounded-xl border bg-white p-4 transition-colors sm:p-5 ${checked ? "border-sign bg-ground outline-2 outline-sign" : doubtful ? "border-line hover:border-edge" : "border-edge hover:border-sign hover:bg-ground"}`}>
+      <input type="radio" name="answer" value={value} checked={checked} onChange={onPick} className={`size-5 shrink-0 ${doubtful ? "mt-0.5" : "mt-2"}`} />
       <span className="min-w-0">
         {label && <span className="block text-sm font-semibold">{label}</span>}
-        <span className={doubtful ? "font-medium text-muted" : "block text-2xl font-bold tracking-tight"}>
+        <span className={doubtful ? "font-medium text-muted" : "block font-sign text-3xl leading-tight font-extrabold tracking-tight"}>
           {doubtful && "The file says "}{formatValue(field, value)}
         </span>
         {sources.length > 0 && (

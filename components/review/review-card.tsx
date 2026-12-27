@@ -84,7 +84,7 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved, moved }: P
   }
 
   const typeTile = canType && (
-    <div className={`rounded-lg border p-4 ${picked === TYPED ? "border-ink outline outline-ink" : "border-edge"}`}>
+    <div className={`rounded-xl border p-4 sm:p-5 ${picked === TYPED ? "border-sign bg-ground outline-2 outline-sign" : "border-edge"}`}>
       <label className="flex cursor-pointer items-center gap-3 font-semibold">
         <input type="radio" name="answer" value={TYPED} checked={picked === TYPED} onChange={() => choose(TYPED)} className="size-5 shrink-0" />
         {choices.length > 0 ? `Type another ${name}` : `Type the ${name}`}
@@ -95,15 +95,15 @@ export function ReviewCard({ house, ranges, canSkip, onSkip, onSaved, moved }: P
   );
 
   return (
-    <section aria-labelledby="house" onKeyDown={onKeyDown} className={`grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_20rem] ${moved ? "slide-in" : ""}`}>
+    <section aria-labelledby="house" onKeyDown={onKeyDown} className={`grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_24rem] ${moved ? "slide-in" : ""}`}>
       <form className="flex min-w-0 flex-col gap-5" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <div>
-          <h2 id="house" ref={heading} tabIndex={-1} className="text-2xl outline-none sm:text-3xl">{house.address}</h2>
-          <p className="text-muted">{house.city}, {house.state} {house.values.zip}</p>
+          <h2 id="house" ref={heading} tabIndex={-1} className="text-4xl leading-[1.05] outline-none sm:text-5xl sm:leading-[1.05]">{house.address}</h2>
+          <p className="mt-1.5 text-lg text-muted">{house.city}, {house.state} {house.values.zip}</p>
         </div>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-xl font-semibold">{questionTitle(question)}</legend>
+          <legend className="mb-1 font-sign text-2xl font-extrabold tracking-tight">{questionTitle(question)}</legend>
           <p className="mb-2 text-muted">
             {question.why}{question.reason === "above_arv" && " ARV is the estimated value after repairs."}
             {current && " The value in use now stays in your list until you decide."}

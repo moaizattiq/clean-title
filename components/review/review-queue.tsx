@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BeforeAfter } from "@/components/before-after";
 import { Lot, lotStatus } from "@/components/lot";
+import { houseType, seedOf } from "@/components/roof";
 import { houseHref } from "@/lib/format";
 import { decideAction } from "@/lib/server/actions";
 import { ReviewCard } from "./review-card";
@@ -48,17 +49,17 @@ export function ReviewQueue({ houses, start, ranges }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h1 className="text-2xl sm:text-3xl">House {position + 1} of {line.length}</h1>
+          <h1 className="text-xl sm:text-2xl">House {position + 1} of {line.length}</h1>
           <p className="text-muted">{decided} decided</p>
         </div>
         {line.length <= MOST_SQUARES && (
-          <div aria-hidden className="flex flex-wrap gap-1.5">
+          <div aria-hidden className="flex w-fit flex-wrap gap-1.5 rounded-xl bg-street p-2.5 sm:p-3">
             {line.map((other) => (
-              <span key={other.key} className={`flex rounded-[3px] outline-offset-2 outline-ink ${other === house ? "outline-2" : ""}`}>
-                <Lot key={lotStatus(other)} status={lotStatus(other)} className={`size-4 sm:size-5 ${other.key === saved?.house.key ? "settle" : ""}`} />
+              <span key={other.key} className={`flex rounded-[14%] outline-offset-2 outline-ink ${other === house ? "outline-3" : ""}`}>
+                <Lot key={lotStatus(other)} status={lotStatus(other)} type={houseType(other.values.property_type)} seed={seedOf(other.key)} className={`size-6 sm:size-10 ${other.key === saved?.house.key ? "settle" : ""}`} />
               </span>
             ))}
           </div>
@@ -67,7 +68,7 @@ export function ReviewQueue({ houses, start, ranges }: Props) {
 
       <div role="status" className="empty:hidden">
         {saved && (
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 rounded-md bg-ground px-4 py-1">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 rounded-xl bg-ground px-4 py-2">
             {saved.to === null
               ? <p>Rejected {saved.house.address}. It will not be exported.</p>
               : <p data-cross="go">Saved for {saved.house.address}: {saved.from ? <BeforeAfter from={saved.from} to={saved.to} /> : <span className="font-semibold">{saved.to}</span>}</p>}
