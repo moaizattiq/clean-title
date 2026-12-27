@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState, type DragEvent } from "react";
 import { Icon } from "@/components/icons";
 import { formatNumber } from "@/lib/format";
@@ -43,7 +44,10 @@ export function UploadBox({ maxBytes, maxRows }: Props) {
         <input type="file" accept=".csv,text/csv" disabled={pending} aria-describedby="upload-limits upload-problem" className="sr-only"
           onChange={(event) => { send(event.target.files); event.target.value = ""; }} />
       </label>
-      <p id="upload-problem" role="alert" className="error mt-2">{problem || (!pending && state?.message)}</p>
+      <p id="upload-problem" role="alert" className="error mt-2">
+        {problem || (!pending && state?.message)}
+        {!problem && !pending && state?.importId && <> <Link href={`/imports/${state.importId}`} className="link">Open the first import</Link></>}
+      </p>
     </div>
   );
 }

@@ -47,6 +47,11 @@ test("demo, sample file, a decision, week 2, history, exports and undo", async (
   expect(list.split("\n").find((line) => line.startsWith("4347 Ash Ave"))).toContain(",341000,");
   expect(await download(page, "Download change log")).toMatch(/4347 Ash Ave,Indianapolis,IN,Price,.*341000,.*Maria/);
 
+  // The same file again is stopped, with a link to the first import.
+  await page.locator("input[type=file]").setInputFiles("public/samples/week-2.csv");
+  await expect(page.getByText(/This is the same file as "week-2.csv"/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the first import" })).toBeVisible();
+
   // Undo week 2.
   await page.getByRole("link", { name: "week-2.csv" }).click();
   await page.getByRole("button", { name: "Undo this import" }).click();
