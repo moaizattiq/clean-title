@@ -6,22 +6,35 @@ const realCities = new Map(Object.entries(PLACES).map(([state, names]) => [state
 const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
 export const isBlank = (text: string) => /^(|-|n\/?a|none|null|unknown|tbd|\?+)$/i.test(text.trim());
 
+/** Looks a word up in one of the tables below. Plain `table[word]` would find built-in names such as "constructor". */
+const lookUp = (table: Record<string, string>, word: string) => (Object.hasOwn(table, word) ? table[word] : undefined);
+
 // ---------- Address (rule 1) ----------
 
-const SHORT: Record<string, string> = {
+const ENDINGS: Record<string, string> = {
   street: "st", avenue: "ave", av: "ave", lane: "ln", drive: "dr", court: "ct", boulevard: "blvd",
   road: "rd", place: "pl", terrace: "ter", parkway: "pkwy", circle: "cir", trail: "trl", highway: "hwy",
+};
+const DIRECTIONS: Record<string, string> = {
   north: "n", south: "s", east: "e", west: "w",
   northeast: "ne", northwest: "nw", southeast: "se", southwest: "sw",
 };
-const UNIT = /(?:\s+(?:apartment|apt|unit|suite|ste)\.?\s*#?\s*|\s*#\s*)([a-z0-9-]+)$/i;
+/** "Apt 4", "Apt4", "Apt #4" and "#4", but not the "ste" in "Stephens". */
+const UNIT = /(?:\s+(?:apartment|apt|unit|suite|ste)(?:\s*#\s*|\s+|(?=\d))|\s*#\s*)([a-z0-9-]+)$/i;
+
+/** In "100 North St" and "12 Court St" the word before the ending is the street's name, so it stays. */
+function shorten(word: string, i: number, words: string[]): string {
+  const next = words[i + 1];
+  const isName = i === 1 && next !== undefined && (lookUp(ENDINGS, next) || Object.values(ENDINGS).includes(next));
+  return isName ? word : (lookUp(ENDINGS, word) ?? lookUp(DIRECTIONS, word) ?? word);
+}
 
 function addressWords(raw: string): { words: string[]; unit: string | null } {
-  const text = tidy(raw.replace(/[.,]/g, " "));
+  const text = tidy(raw.replace(/[.,|]/g, " "));
   const unit = text.match(UNIT);
   const street = unit ? text.slice(0, unit.index) : text;
   return {
-    words: tidy(street).toLowerCase().split(" ").map((word) => SHORT[word] ?? word),
+    words: tidy(street).toLowerCase().split(" ").map(shorten),
     unit: unit ? unit[1].toLowerCase() : null,
   };
 }
@@ -41,7 +54,10 @@ export function addressLabel(raw: string): string {
 }
 
 /** An address needs a house number and a street name. */
-export const isUsableAddress = (raw: string) => /^\d+\S*\s+\S*[a-z0-9]/i.test(tidy(raw));
+export function isUsableAddress(raw: string): boolean {
+  const [number, ...street] = addressWords(raw).words;
+  return /^\d/.test(number) && street.some((word) => /[a-z0-9]/.test(word));
+}
 
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -63,19 +79,21 @@ const STATE_CODES = new Set(Object.values(STATE_NAMES));
 export function cleanState(raw: string): string | null {
   const text = tidy(raw.replace(/\./g, ""));
   const code = text.toUpperCase();
-  return STATE_CODES.has(code) ? code : (STATE_NAMES[text.toLowerCase()] ?? null);
+  return STATE_CODES.has(code) ? code : (lookUp(STATE_NAMES, text.toLowerCase()) ?? null);
 }
 
 const CITY_WORDS: Record<string, string> = { ft: "fort", mt: "mount", saint: "st" };
 
-/** Lowercase city with "Ft" written out, or null when there is nothing usable. */
+/** Lowercase city with "Ft" written out and no accents, or null when there is nothing usable. */
 export function cleanCity(raw: string): string | null {
   if (isBlank(raw) || !/[a-z]/i.test(raw)) return null;
-  const text = tidy(raw.toLowerCase().replace(/[.']/g, "").replace(/,/g, " "));
-  return text.split(" ").map((word) => CITY_WORDS[word] ?? word).join(" ");
+  const text = tidy(raw.normalize("NFKD").replace(/[\u0300-\u036f.'’]/g, "").toLowerCase().replace(/[,|]/g, " "));
+  return text.split(" ").map((word) => lookUp(CITY_WORDS, word) ?? word).join(" ");
 }
 
-export const cityLabel = (city: string) => city.split(" ").map(capital).join(" ");
+/** "winston-salem" becomes "Winston-Salem", and "mckinney" becomes "McKinney". */
+export const cityLabel = (city: string) =>
+  city.replace(/[a-z]+/g, (word) => (/^mc[a-z]{2}/.test(word) ? `Mc${capital(word.slice(2))}` : capital(word)));
 export const isRealCity = (city: string, state: string) => realCities.get(state)?.has(city) ?? false;
 
 /** True when one added, missing or changed letter turns one word into the other. */
@@ -123,7 +141,7 @@ const ZIP_STARTS: Record<string, [number, number][]> = {
 export type Zip = { kind: "ok" | "wrong_state"; zip: string } | { kind: "missing"; zip: null };
 
 export function cleanZip(raw: string, state: string): Zip {
-  const match = tidy(raw).match(/^(\d{5})(?:-?\d{4})?$/);
+  const match = tidy(raw).match(/^(\d{5})(?:-?\d{4}|\.0)?$/);
   if (!match) return { kind: "missing", zip: null };
   const start = Number(match[1].slice(0, 3));
   const fits = ZIP_STARTS[state].some(([low, high]) => start >= low && start <= high);
@@ -134,7 +152,7 @@ export function cleanZip(raw: string, state: string): Zip {
 
 /** Reads "$144,000.0" and "1,575 sqft". Returns null when it is not clearly one number. */
 export function cleanNumber(raw: string): number | null {
-  const text = raw.trim().toLowerCase().replace(/^\$\s*/, "").replace(/\s*(sq\.?\s*ft\.?|sqft|sf|usd)$/, "");
+  const text = raw.trim().toLowerCase().replace(/^\$\s*/, "").replace(/\s*(sq\.?\s*ft\.?|sq(?:uare|\.)?\s*feet|sf|usd)$/, "");
   if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(text)) return null;
   return Number(text.replace(/,/g, ""));
 }
@@ -151,17 +169,20 @@ export function cleanText(raw: string): string | null {
 // ---------- Dates (rule 4) ----------
 
 export type DateOrder = "day_first" | "month_first" | "unclear";
+const withoutTime = (raw: string) => raw.trim().replace(/[T ]\d{1,2}:.*$/, "");
 const YEAR_LAST = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})$/;
 
 /** Looks at every date in the file to learn which number comes first for each separator. */
 export function learnDateOrders(dates: string[]): Record<string, DateOrder> {
   const seen: Record<string, { day: boolean; month: boolean }> = {};
   for (const raw of dates) {
-    const match = raw.trim().match(YEAR_LAST);
+    const match = withoutTime(raw).match(YEAR_LAST);
     if (!match) continue;
-    const proof = (seen[match[2]] ??= { day: false, month: false });
-    if (Number(match[1]) > 12) proof.day = true;
-    if (Number(match[3]) > 12) proof.month = true;
+    const [, first, separator, second, year] = match;
+    const proof = (seen[separator] ??= { day: false, month: false });
+    // Only a real date proves anything, so "99/99/2026" is ignored.
+    if (Number(first) > 12 && isoDate(year, second, first)) proof.day = true;
+    if (Number(second) > 12 && isoDate(year, first, second)) proof.month = true;
   }
   return Object.fromEntries(
     Object.entries(seen).map(([separator, { day, month }]) => [
@@ -173,7 +194,7 @@ export function learnDateOrders(dates: string[]): Record<string, DateOrder> {
 
 /** Returns YYYY-MM-DD, or null when the date is missing, impossible or unclear. */
 export function cleanDate(raw: string, orders: Record<string, DateOrder>): string | null {
-  const text = raw.trim().replace(/[T ]\d{1,2}:.*$/, "");
+  const text = withoutTime(raw);
   const yearFirst = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
   if (yearFirst) return isoDate(yearFirst[1], yearFirst[2], yearFirst[3]);
 
