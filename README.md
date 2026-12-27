@@ -4,7 +4,7 @@ An import gate for messy property files. It joins duplicate houses, fixes what i
 
 **Live:** https://clean-title.vercel.app (type a name and press "Try the demo", no account needed)
 
-Built for New Western's intern build challenge, Track 3 (Messy Property Data). Work in progress.
+Built for New Western's intern build challenge, Track 3 (Messy Property Data).
 
 ## Run it
 
@@ -23,15 +23,17 @@ npm run dev
 npm test
 npm run typecheck
 npm run lint
+npm run test:e2e   # the full flow in a real browser, on the live site, at desktop and phone size
 ```
 
-The tests need no accounts. They run the rules on `public/samples/messy-properties.csv` and use a small Postgres inside the test run.
+`npm test` needs no accounts. They run the rules on `public/samples/messy-properties.csv` and use a small Postgres inside the test run.
 
 ## Where things are
 
 - `lib/rules`: every cleaning rule, as plain functions with no database
 - `lib/server`: saving and loading, always for one signed-in user
 - `db`: tables and migrations
-- `docs`: plan, decision log and AI log
+- `app`, `components`: the screens
+- `docs`: plan, decision log, AI log and the [blind test](docs/BLIND_TEST.md)
 
 City names come from the US Census 2026 place file (`python3 scripts/build_places.py`).

@@ -1,0 +1,551 @@
+{
+  "houses": [
+    {
+      "rows": [1, 32, 60, 89],
+      "address": "1420 Briarwood Dr",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 285000, "sqft": 1580, "zip": "43202", "beds": 3, "baths": 2 },
+      "why": "Same house across 4 rows with caps, Dr/Drive/Dr., Ohio/OH, ZIP+4 (43202-1410), currency/unit formatting, date formats, and missing zip/beds on row 89 filled from the other rows"
+    },
+    {
+      "rows": [15, 42, 68, 94],
+      "address": "305 Lantern Way Apt 1A",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1140, "zip": "33603", "beds": 2, "baths": 2 },
+      "why": "Same unit across Apt 1A/#1A/Unit 1A/1A (distinct from Apt 1B in row 2), but list_price conflicts on the same date (245000 in rows 15 and 68 vs 272000 in row 42; N/A in row 94)"
+    },
+    {
+      "rows": [4, 39, 76],
+      "address": "418 Oakwood St",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 310000, "sqft": 1420, "zip": "43206", "beds": 3, "baths": 1.5 },
+      "why": "Same house with St./Street/ST, Ohio/OH, $310k/310000.00/$310,000, 1 1/2 baths, and letter-O OCR typo 432O6 in row 39 corrected by rows 4 and 76; distinct from 418 Oakwood Ave (row 24)"
+    },
+    {
+      "rows": [23, 50, 85],
+      "address": "914 Clover Ln",
+      "city": "Raleigh",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 342000, "sqft": 1680, "zip": "27604", "beds": 3, "baths": 2.5 },
+      "why": "Same house with Ln/LANE, embedded full address with blank city/state/zip in row 50, Raliegh typo in row 85, TH/Townhome/Townhouse, and 3 date formats"
+    },
+    {
+      "rows": [11, 56, 91],
+      "address": "1620 Sycamore Rd",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "person",
+      "values": { "list_price": 295000, "sqft": null, "zip": "15206", "beds": 3, "baths": 2 },
+      "why": "Same house with Rd/Road/RD, ZIP+4 (15206-2104), and Pittsburg/Pennsylvania in row 56, but sqft disagrees materially with no majority (1520 in row 11, 2140 in row 56, N/A in row 91)"
+    },
+    {
+      "rows": [19, 47, 81],
+      "address": "2410 Saguaro Dr",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 585000, "sqft": 2240, "zip": "85016", "beds": 4, "baths": 3 },
+      "why": "Same house with Dr/Drive/Dr., Pheoenix/Arizona/Ariz., 0.25 acres (10890 lot_sqft), formatted sq. ft., and sentinel sqft=0 with blank beds in row 81 filled from rows 19 and 47"
+    },
+    {
+      "rows": [3, 52],
+      "address": "215 N Pinecrest Dr",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 445000, "sqft": 1640, "zip": "85014", "beds": 3, "baths": 2 },
+      "why": "Same house with N/North, Dr/Drive, and $445,000.00/445000; distinct from 215 S Pinecrest Dr (row 12)"
+    },
+    {
+      "rows": [30, 67],
+      "address": "740 E Hawthorne Rd",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 395000, "sqft": 1490, "zip": "28205", "beds": 3, "baths": 2 },
+      "why": "Same house with E/East, Rd/Road, Charlote typo, and Excel float ZIP 28205.0; distinct from 740 W Hawthorne Rd (row 54)"
+    },
+    {
+      "rows": [17, 72],
+      "address": "1324 Sycamore Ln",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "ready",
+      "values": { "list_price": 415000, "sqft": 2060, "zip": "15217", "beds": 4, "baths": 2.5 },
+      "why": "Same house with Ln/LANE, ALL CAPS, SFR/Single Family, and 10/03/2026 vs 2026-10-03; distinct from 1342 Sycamore Ln (row 46)"
+    },
+    {
+      "rows": [7, 61],
+      "address": "510 Maple Ave",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 428000, "sqft": 1550, "zip": "28203", "beds": 3, "baths": 2 },
+      "why": "Same house with Ave/Avenue, North Carolina/NC, and Single-Family Home/SFR; distinct from 510 Maple Ave in Raleigh, NC (row 34)"
+    },
+    {
+      "rows": [25, 84],
+      "address": "882 Briarwood Ct",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 325000, "sqft": 1710, "zip": "32205", "beds": 3, "baths": 2 },
+      "why": "Same house with Ct/Court, Jacksonvile typo, Florida/FL, and 1,710 sqft; distinct from 882 Briarcliff Ct (row 18)"
+    },
+    {
+      "rows": [10, 58],
+      "address": "620 Riverbend Rd Unit 1",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 198000, "sqft": 1020, "zip": "85716", "beds": 2, "baths": 1.5 },
+      "why": "Same unit with Unit 1/#1, Rd/Road, Tucsn typo, and bogus negative days_listed (-5) in row 58; distinct from Unit 2 (row 64) and Unit 3 (row 36)"
+    },
+    {
+      "rows": [29, 77],
+      "address": "410 W 4th St",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "ready",
+      "values": { "list_price": 235000, "sqft": 1280, "zip": "49504", "beds": 3, "baths": 1 },
+      "why": "Same house with W 4th St vs West Fourth Street, Grand Rapis/Michigan typo, and 235000 vs $235k"
+    },
+    {
+      "rows": [21, 70],
+      "address": "1845 Alder Blvd",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 410000, "sqft": 2180, "zip": "32207", "beds": 4, "baths": 2.5 },
+      "why": "Duplicate listing across MLS and Redfin with Blvd vs misspelled Boulvard, extra leading/trailing spaces, and $410,000 formatting"
+    },
+    {
+      "rows": [5, 63],
+      "address": "732 Palmetto Pl",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 485000, "sqft": 1620, "zip": "33606", "beds": 3, "baths": 2 },
+      "why": "Same house with Pl/Place and 3 bd/2 ba; row 63 clearly swapped sqft (9400) and lot_sqft (1620) since exact values invert row 5 and a 3-bed home cannot have 9400 sqft on a 1620 sqft lot"
+    },
+    {
+      "rows": [33, 88],
+      "address": "209 Millbrook Ter",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 329000, "sqft": 1610, "zip": "43214", "beds": 3, "baths": 2 },
+      "why": "Same house with Ter/Terrace, Colombus typo, days_listed=TBD, and missing zip/beds/baths in row 88 filled from row 33"
+    },
+    {
+      "rows": [43, 96],
+      "address": "615 E 12th Ave",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 465000, "sqft": 1920, "zip": "85006", "beds": 4, "baths": 2 },
+      "why": "Same duplex with E./East, Ave/Avenue, Duplex/Multi-Family, and placeholder zeros (year_built=0, list_price=0) in row 96 filled from row 43; distinct from 615 E 12th St (row 73)"
+    },
+    {
+      "rows": [13, 79],
+      "address": "1108 Crestview Pkwy",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 675000, "sqft": 2450, "zip": "28209", "beds": 4, "baths": 3 },
+      "why": "Same house with Pkwy vs misspelled Parkwy, 4.0/3.00 decimals, 2,450 sf, and 10/18/26 vs 18 Oct 2026"
+    },
+    {
+      "rows": [37, 92],
+      "address": "350 Linden St",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "ready",
+      "values": { "list_price": 215000, "sqft": 980, "zip": "49506", "beds": 2, "baths": 1 },
+      "why": "Same house with heavy whitespace/punctuation in row 37, St./Street, Mich./MI, and For Sale/Active"
+    },
+    {
+      "rows": [40, 98],
+      "address": "928 Quarry Rd",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "ready",
+      "values": { "list_price": 279000, "sqft": 1180, "zip": "15201", "beds": 2, "baths": 1.5 },
+      "why": "Same house with all-lowercase fields, Townhouse/townhome, 1,180 vs 1180, and impossible listed_date 2026-02-30 in row 98"
+    },
+    {
+      "rows": [8, 65],
+      "address": "504 Meadow Brook Ct",
+      "city": "Raleigh",
+      "state": "NC",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 2310, "zip": "27609", "beds": 4, "baths": 2.5 },
+      "why": "Same house with Ct/Court, but list_price conflicts by a factor of 10 ($490,000 in row 8 vs $49,000 missing-zero typo in row 65)"
+    },
+    {
+      "rows": [27, 82],
+      "address": "1275 Canyon Vista Dr",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "person",
+      "values": { "list_price": 365000, "sqft": null, "zip": "85719", "beds": null, "baths": 2 },
+      "why": "Same house with Dr/Drive, but sources disagree on both beds (3 vs 4) and sqft (1,480 vs 2,090)"
+    },
+    {
+      "rows": [45, 90],
+      "address": "819 Harbor View Ave",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1650, "zip": "32204", "beds": 3, "baths": 2 },
+      "why": "Same house with Ave/Avenue, but two sources disagree materially on list_price on the same date ($379,000 vs $425,000)"
+    },
+    {
+      "rows": [16, 74],
+      "address": "442 Copper Ridge Ln",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "person",
+      "values": { "list_price": 615000, "sqft": null, "zip": "85018", "beds": 3, "baths": 2.5 },
+      "why": "Same house with Ln/Lane, but sqft is missing in row 16 and impossible/negative (-1650) in row 74"
+    },
+    {
+      "rows": [35, 86],
+      "address": "1560 Fernwood St",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1340, "zip": "43204", "beds": 3, "baths": 1.5 },
+      "why": "Same house with St/Street, but list_price is a $1 placeholder in row 35 and N/A in row 86"
+    },
+    {
+      "rows": [55, 95],
+      "address": "2710 Sandpiper Way",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "person",
+      "values": { "list_price": 720000, "sqft": null, "zip": "33609", "beds": 4, "baths": 3 },
+      "why": "Same house, but sqft is impossibly huge (450000) in row 55 and missing in row 95"
+    },
+    {
+      "rows": [49, 99],
+      "address": "663 Ironwood Dr",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1290, "zip": "49507", "beds": 3, "baths": 1 },
+      "why": "Same house with Strret typo/Drive, but rows conflict on both list_price ($225,000 vs $199,900) and status (Active vs Sold) on the same date"
+    },
+    {
+      "rows": [2],
+      "address": "305 Lantern Way Apt 1B",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 249000, "sqft": 1120, "zip": "33603", "beds": 2, "baths": 2 },
+      "why": "Distinct unit Apt 1B (must not merge with Apt 1A in rows 15/42/68/94 or with Columbus row 41 despite shared buggy id MLS-88412)"
+    },
+    {
+      "rows": [24],
+      "address": "418 Oakwood Ave",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 335000, "sqft": 1690, "zip": "43206", "beds": 3, "baths": 2 },
+      "why": "Distinct house on Oakwood Ave (must not merge with 418 Oakwood St in rows 4/39/76)"
+    },
+    {
+      "rows": [12],
+      "address": "215 S Pinecrest Dr",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 512000, "sqft": 2050, "zip": "85014", "beds": 4, "baths": 2.5 },
+      "why": "Distinct house with South directional (must not merge with 215 N Pinecrest Dr in rows 3/52)"
+    },
+    {
+      "rows": [54],
+      "address": "740 W Hawthorne Rd",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 268000, "sqft": 1080, "zip": "28208", "beds": 2, "baths": 1 },
+      "why": "Distinct house with West directional (must not merge with 740 E Hawthorne Rd in rows 30/67)"
+    },
+    {
+      "rows": [46],
+      "address": "1342 Sycamore Ln",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "ready",
+      "values": { "list_price": 389000, "sqft": 1810, "zip": "15217", "beds": 3, "baths": 2 },
+      "why": "Distinct house with transposed digits 1342 (must not merge with 1324 Sycamore Ln in rows 17/72)"
+    },
+    {
+      "rows": [34],
+      "address": "510 Maple Ave",
+      "city": "Raleigh",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 495000, "sqft": 2120, "zip": "27607", "beds": 4, "baths": 2.5 },
+      "why": "Distinct house in Raleigh, NC (must not merge with 510 Maple Ave in Charlotte, NC in rows 7/61)"
+    },
+    {
+      "rows": [18],
+      "address": "882 Briarcliff Ct",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 378000, "sqft": 2040, "zip": "32205", "beds": 4, "baths": 2.5 },
+      "why": "Distinct house on Briarcliff Ct (must not merge with 882 Briarwood Ct in rows 25/84)"
+    },
+    {
+      "rows": [64],
+      "address": "620 Riverbend Rd Unit 2",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 207000, "sqft": 1085, "zip": "85716", "beds": 2, "baths": 2 },
+      "why": "Distinct unit Unit 2 in the same building (must not merge with Unit 1 or Unit 3)"
+    },
+    {
+      "rows": [36],
+      "address": "620 Riverbend Rd Unit 3",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 162000, "sqft": 760, "zip": "85716", "beds": 1, "baths": 1 },
+      "why": "Distinct unit Unit 3 in the same building (must not merge with Unit 1 or Unit 2)"
+    },
+    {
+      "rows": [73],
+      "address": "615 E 12th St",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 355000, "sqft": 1090, "zip": "85006", "beds": 2, "baths": 1 },
+      "why": "Distinct house on 12th St (must not merge with duplex 615 E 12th Ave in rows 43/96)"
+    },
+    {
+      "rows": [9],
+      "address": "1042 Ridgeway Ave",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 319000, "sqft": 1460, "zip": "43201", "beds": 3, "baths": 1.5 },
+      "why": "Single clean listing"
+    },
+    {
+      "rows": [26],
+      "address": "2214 Sunburst Ln",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 498000, "sqft": 1740, "zip": "85012", "beds": 3, "baths": 2 },
+      "why": "Single listing with quoted currency ($498,000.00) and unit suffix (1,740 sqft)"
+    },
+    {
+      "rows": [41],
+      "address": "789 Birchwood Ct",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 435000, "sqft": 2290, "zip": "43220", "beds": 4, "baths": 2.5 },
+      "why": "Single listing sharing buggy reused id MLS-88412 with Tampa row 2 (must not merge on id alone)"
+    },
+    {
+      "rows": [14],
+      "address": "1550 Magnolia Dr",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 442000, "sqft": 1620, "zip": "28210", "beds": null, "baths": 2 },
+      "why": "Single listing missing optional beds only"
+    },
+    {
+      "rows": [48],
+      "address": "318 Alder St",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "ready",
+      "values": { "list_price": 254000, "sqft": 1150, "zip": "15203", "beds": 2, "baths": null },
+      "why": "Single listing missing optional baths only"
+    },
+    {
+      "rows": [57],
+      "address": "905 Fern Ln",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "ready",
+      "values": { "list_price": 262000, "sqft": 1510, "zip": null, "beds": 3, "baths": 2 },
+      "why": "Single listing missing optional ZIP only"
+    },
+    {
+      "rows": [69],
+      "address": "4120 Pelican Rd",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 349000, "sqft": 1380, "zip": "33604", "beds": null, "baths": null },
+      "why": "Single listing missing optional beds and baths only"
+    },
+    {
+      "rows": [31],
+      "address": "604 Summit Pkwy",
+      "city": "Raleigh",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 388000, "sqft": 1210, "zip": "27601", "beds": 2, "baths": 2 },
+      "why": "Single listing with ALL CAPS, ZIP+4 (27601-1008), 1210 sf, and $388K price shorthand"
+    },
+    {
+      "rows": [59],
+      "address": "1702 Cedar Ridge Rd",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "ready",
+      "values": { "list_price": 358000, "sqft": 1840, "zip": "32210", "beds": 3, "baths": 2 },
+      "why": "Single listing with city, state, and ZIP embedded inside the address field while separate columns are blank"
+    },
+    {
+      "rows": [75],
+      "address": "2850 Hawthorne Ter",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 312000, "sqft": 1590, "zip": "28212", "beds": 3, "baths": 2 },
+      "why": "Valid price and size; non-critical fields year_built (2045) and days_listed (9999) are implausible"
+    },
+    {
+      "rows": [87],
+      "address": "522 Pine Hollow Ct",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 289000, "sqft": 1410, "zip": "85705", "beds": 3, "baths": 1.5 },
+      "why": "Valid price and size with fractional bath string (1 1/2); non-critical listed_date (2099-04-01) is an impossible future typo"
+    },
+    {
+      "rows": [20],
+      "address": "1134 Oak Crest Dr",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "ready",
+      "values": { "list_price": 344000, "sqft": 1960, "zip": "49503", "beds": 4, "baths": 2 },
+      "why": "City and ZIP columns are unmistakably swapped (city=49503, zip=Grand Rapids) and safely swappable back"
+    },
+    {
+      "rows": [44],
+      "address": "812 Lantern Ridge Rd",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "ready",
+      "values": { "list_price": 185000, "sqft": 1260, "zip": "15210", "beds": 3, "baths": 1 },
+      "why": "Single listing with Penn., padded ZIP spaces, quoted sq ft, and MM/DD/YY date format"
+    },
+    {
+      "rows": [66],
+      "address": "3390 River Oak Blvd",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "ready",
+      "values": { "list_price": 269000, "sqft": 820, "zip": "43215", "beds": 1, "baths": 1 },
+      "why": "Single listing with float-formatted integers (1.0, 820.0, 2021.0, 269000.00)"
+    },
+    {
+      "rows": [80],
+      "address": "448 Cloverdale Ave",
+      "city": "Charlotte",
+      "state": "NC",
+      "expect": "ready",
+      "values": { "list_price": 475000, "sqft": 1790, "zip": "28202", "beds": 3, "baths": 2.5 },
+      "why": "Single listing missing record_id/id/source with lowercase city/state/status and $475k price"
+    },
+    {
+      "rows": [93],
+      "address": "971 Saguaro Crest Ct",
+      "city": "Tucson",
+      "state": "AZ",
+      "expect": "ready",
+      "values": { "list_price": 242000, "sqft": 940, "zip": "85701", "beds": 2, "baths": 1 },
+      "why": "Single listing with comma-formatted lot_sqft and N/A only in non-required estimate columns"
+    },
+    {
+      "rows": [22],
+      "address": "1290 Quarry Stone Dr",
+      "city": "Pittsburgh",
+      "state": "PA",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1680, "zip": "15213", "beds": 3, "baths": 2 },
+      "why": "Negative/impossible list_price (-275000)"
+    },
+    {
+      "rows": [51],
+      "address": "704 Millbrook Ln",
+      "city": "Raleigh",
+      "state": "NC",
+      "expect": "person",
+      "values": { "list_price": 530000, "sqft": null, "zip": "27609", "beds": 4, "baths": 3 },
+      "why": "Impossibly tiny sqft (42) for a 4-bed, 3-bath house"
+    },
+    {
+      "rows": [71],
+      "address": "2615 Palmetto Bend",
+      "city": "Jacksonville",
+      "state": "FL",
+      "expect": "person",
+      "values": { "list_price": 345000, "sqft": null, "zip": "32207", "beds": 3, "baths": 2 },
+      "why": "Missing sqft"
+    },
+    {
+      "rows": [38],
+      "address": "1488 Briarwood Ter",
+      "city": "Columbus",
+      "state": "OH",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 1440, "zip": "43202", "beds": 3, "baths": 1.5 },
+      "why": "Missing list_price (TBD)"
+    },
+    {
+      "rows": [62],
+      "address": "3920 Copper Leaf Way",
+      "city": "Phoenix",
+      "state": "AZ",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": 2190, "zip": "85016", "beds": 4, "baths": 2.5 },
+      "why": "Impossible placeholder list_price ($99,999,999)"
+    },
+    {
+      "rows": [83],
+      "address": "518 Heritage Oak Ct",
+      "city": "Grand Rapids",
+      "state": "MI",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": null, "zip": "49506", "beds": 3, "baths": 2 },
+      "why": "Likely swapped list_price (1730) and sqft (295000) on a single unconfirmed row; a person should verify before fixing"
+    },
+    {
+      "rows": [100],
+      "address": "835 Sandpiper Dr",
+      "city": "Tampa",
+      "state": "FL",
+      "expect": "person",
+      "values": { "list_price": null, "sqft": null, "zip": "33603", "beds": null, "baths": 2 },
+      "why": "Impossible/sentinel values: list_price=0, sqft=0, and beds=-2"
+    }
+  ],
+  "unusable_rows": [
+    { "row": 6, "why": "No address" },
+    { "row": 28, "why": "PO Box 4182 is a mailing address, not a property" },
+    { "row": 53, "why": "Placeholder address TBD with no street number or street name" },
+    { "row": 78, "why": "Test junk row (TEST LISTING - DO NOT IMPORT)" },
+    { "row": 97, "why": "Street name only (Briarwood Dr) with no house number and no price or size" }
+  ]
+}
