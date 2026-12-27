@@ -104,6 +104,14 @@ describe("files we stop with a clear message", () => {
     expect(rejectedRows).toEqual([expect.objectContaining({ rowNumber: 2, reason: expect.stringContaining("more values than") })]);
     expect(file.headings).not.toContain(Object.keys(file.rows[1]).at(-1));
   });
+  test("a shifted row is noticed even when the value left over is blank", () => {
+    const { rows } = read(`${HEAD},notes\n1 Oak St,Dallas,TX,150000,1500,\n2 Oak St,Dallas,TX,$144,000,1500,`);
+    expect(rows.map(isBroken)).toEqual([false, true]);
+  });
+  test("a comma at the end of every row is harmless", () => {
+    const { rows } = read(`${HEAD}\n1 Oak St,Dallas,TX,150000,1500,\n2 Oak St,Dallas,TX,144000,1500,`);
+    expect(rows.map(isBroken)).toEqual([false, false]);
+  });
   test("a file with far too many columns is stopped", () => {
     expect(message(`${HEAD},${Array.from({ length: 200 }, (_, i) => `c${i}`).join()}\n${GOOD}`)).toContain("columns");
   });

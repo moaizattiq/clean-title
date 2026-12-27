@@ -31,6 +31,10 @@ _Moaiz writes this after picking the product._
 | 17 | Decided | A price above ARV asks a person | Treat it as wrong, only warn, drop the check | ARV is an estimate, not a fact. |
 | 18 | Decided | Show each source's change since its last file, and ship a week 2 sample | One-file table | The brief asks if a source is getting better or worse. |
 | 19 | Decided | Get one thin version live first, then use agents. Motion comes last | Agents from the start, no agents | A finished simple flow beats separate parts that do not join. |
+| 20 | Decided | Read "$475k" as 475,000 and "Mich." as Michigan | Only the states, neither | Each has one meaning, and each change is logged. |
+| 21 | Decided | A row with shifted columns is rejected and listed, and the rest of the file loads | Stop the whole file | One bad row should not block 200 good ones. |
+| 22 | Decided | A size or ZIP a person turned down cannot come back by itself either | Only prices | One rule for all three is easier to explain. |
+| 23 | Decided | Split a full address typed in one box when city, state and ZIP are all blank | Reject the row | It saves real rows, and it only happens when nothing else could be meant. |
 
 ## Facts we measured in the seed file
 
