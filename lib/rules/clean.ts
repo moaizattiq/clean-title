@@ -4,7 +4,7 @@ const PLACES = places as Record<string, string[]>;
 const realCities = new Map(Object.entries(PLACES).map(([state, names]) => [state, new Set(names)]));
 
 const tidy = (text: string) => text.trim().replace(/\s+/g, " ");
-const isBlank = (text: string) => /^(|-|n\/?a|none|null|unknown|tbd|\?+)$/i.test(text.trim());
+export const isBlank = (text: string) => /^(|-|n\/?a|none|null|unknown|tbd|\?+)$/i.test(text.trim());
 
 // ---------- Address (rule 1) ----------
 
