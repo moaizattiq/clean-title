@@ -49,7 +49,7 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
         <LotMap title="Every house in this file, as it arrived" houses={houses.map(toMapHouse)} canOpen={record.status === "accepted"} motion={record.status === "preview" ? "gather" : undefined} />
       </section>
 
-      {record.status === "preview" && <Effect effect={effect} stats={stats} />}
+      {record.status === "preview" && <Effect effect={effect} />}
 
       <section aria-labelledby="fixes-title">
         <h2 id="fixes-title">What we fixed</h2>

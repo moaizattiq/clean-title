@@ -3,9 +3,11 @@ import type { FileEffect, House, SourceTrend, Stats } from "./types";
 /** What accepting a file would do: compares the saved list without the file and with it. */
 export function describeEffect(before: House[], after: House[]): FileEffect {
   const old = new Map(before.map((house) => [house.key, house]));
-  const effect: FileEffect = { newHouses: 0, updatedHouses: 0, newQuestions: 0, notices: [] };
+  const effect: FileEffect = { newHouses: 0, updatedHouses: 0, nowWaiting: 0, answered: 0, newQuestions: 0, notices: [] };
   for (const house of after) {
     const saved = old.get(house.key);
+    if (house.status === "waiting" && saved?.status !== "waiting") effect.nowWaiting++;
+    if (house.status === "ready" && saved?.status === "waiting") effect.answered++;
     if (!saved) {
       effect.newHouses++;
       continue;

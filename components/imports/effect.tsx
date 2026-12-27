@@ -1,11 +1,12 @@
 import { count } from "@/lib/format";
-import type { FileEffect, Stats } from "@/lib/rules/types";
+import type { FileEffect } from "@/lib/rules/types";
 
-export function Effect({ effect, stats }: { effect: FileEffect; stats: Stats }) {
+export function Effect({ effect }: { effect: FileEffect }) {
   const lines = [
     effect.newHouses > 0 && `Adds ${count(effect.newHouses, "new house")} to your list.`,
     effect.updatedHouses > 0 && `Updates ${count(effect.updatedHouses, "house")} you already have.`,
-    stats.waiting > 0 && `${count(stats.waiting, "house")} from this file will wait for your answer.`,
+    effect.answered > 0 && `Answers ${count(effect.answered, "house")} that ${effect.answered === 1 ? "was" : "were"} waiting for you.`,
+    effect.nowWaiting > 0 && `${count(effect.nowWaiting, "house")} will wait for your answer.`,
     effect.newQuestions > 0 && `Asks ${count(effect.newQuestions, "new question")} about houses already in your list. Their old values stay in use until you decide.`,
   ].filter((line) => line !== false);
 

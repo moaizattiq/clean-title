@@ -149,6 +149,10 @@ export type SourceTrend = {
 export type FileEffect = {
   newHouses: number;
   updatedHouses: number;
+  /** Houses that start waiting because of this file. */
+  nowWaiting: number;
+  /** Houses that were waiting and that this file answers. */
+  answered: number;
   /** New questions about houses that were already in the list. */
   newQuestions: number;
   notices: string[];

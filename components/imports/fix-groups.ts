@@ -6,16 +6,19 @@ export type FixGroup = { title: string; why: string; count: number; examples: Fi
 
 const EXAMPLES = 30;
 
+const isUnusable = ({ rule, to }: Change) => to === null && (rule === "format" || rule === "date");
+
 const GROUPS: { title: string; why: string; has: (change: Change) => boolean }[] = [
   { title: "Missing or wrong values replaced", why: "Another row for the same house had the answer, and no row disagreed.", has: ({ rule }) => rule === "fill" },
   { title: "Rows that disagreed on small things", why: "The most common value wins. A tie is left blank.", has: ({ rule }) => rule === "most_common" },
   { title: "Prices from a later file", why: "A newer listing within 20% of the first accepted price.", has: ({ rule }) => rule === "later_price" },
+  { title: "Values we could not use", why: "Not clear enough to be sure, so they count as missing.", has: isUnusable },
   { title: "Misspelled cities", why: "Not a real city, and one letter away from only one city we know.", has: ({ rule }) => rule === "city_typo" },
   { title: "Cities written differently", why: "Capitals and extra spaces only. The city is the same.", has: ({ rule, field }) => rule === "format" && field === "city" },
   { title: "Addresses written differently", why: "The same street in one style, so repeated houses can be found.", has: ({ rule, field }) => rule === "format" && (field === "address" || field === "state") },
-  { title: "Numbers written as text", why: "The dollar signs, commas and units are gone. The number is the same.", has: ({ rule, field }) => rule === "format" && !["address", "city", "state", "zip"].includes(field) },
-  { title: "ZIP codes shortened", why: "The four extra digits are not needed.", has: ({ rule, field }) => rule === "format" && field === "zip" },
-  { title: "Dates put in one style", why: "Day or month first is learned from the other dates in the same file.", has: ({ rule }) => rule === "date" },
+  { title: "Numbers written as text", why: "The dollar signs, commas and units are gone. The number is the same.", has: (change) => change.rule === "format" && !["address", "city", "state", "zip"].includes(change.field) && !isUnusable(change) },
+  { title: "ZIP codes shortened", why: "The four extra digits are not needed.", has: (change) => change.rule === "format" && change.field === "zip" && !isUnusable(change) },
+  { title: "Dates put in one style", why: "Day or month first is learned from the other dates in the same file.", has: (change) => change.rule === "date" && !isUnusable(change) },
   { title: "Older listing details", why: "Date, days listed and status come from the row with the newest listing date.", has: ({ rule }) => rule === "newest_row" },
 ];
 
@@ -51,4 +54,4 @@ function pickExamples(changes: (Change & { address: string })[]): Fix[] {
     });
 }
 
-export const fixCount = (groups: FixGroup[]) => count(groups.reduce((sum, group) => sum + group.count, 0), "fix", "fixes");
+export const fixCount = (groups: FixGroup[]) => count(groups.reduce((sum, group) => sum + group.count, 0), "change");
