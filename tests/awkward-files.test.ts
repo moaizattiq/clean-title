@@ -3,7 +3,7 @@ import { buildHouses } from "@/lib/rules/build-houses";
 import {
   addressKey, addressLabel, cityLabel, cleanCity, cleanDate, cleanNumber, cleanState, cleanZip, isRealCity, isUsableAddress, learnDateOrders,
 } from "@/lib/rules/clean";
-import { applyMatches, matchHeadings, readCsv } from "@/lib/rules/read-csv";
+import { applyMatches, isBroken, matchHeadings, readCsv } from "@/lib/rules/read-csv";
 import type { Field } from "@/lib/rules/types";
 import { file } from "./helpers";
 
@@ -95,8 +95,17 @@ describe("files we stop with a clear message", () => {
   test.each([["", "empty"], ["\uFEFF \n\n", "empty"], [`${HEAD}\n`, "no rows"], [`${HEAD}\n,,,,\n`, "no rows"]])("%o", (text, part) => {
     expect(message(text)).toContain(part);
   });
-  test("a price with a comma and no quotes would shift every column after it", () => {
-    expect(message(`${HEAD}\n${GOOD}\n2 Oak St,Dallas,TX,$144,000,1500`)).toContain("Row 2");
+  test("a price with a comma and no quotes rejects only its own row", () => {
+    const file = readCsv(`${HEAD}\n${GOOD}\n2 Oak St,Dallas,TX,$144,000,1500\n3 Oak St,Dallas,TX,150000,1500`);
+    if (!file.ok) throw new Error(file.message);
+    const rows = file.rows.map((raw, i) => ({ id: `${i + 1}`, rowNumber: i + 1, values: applyMatches(raw, file.matches), broken: isBroken(raw) }));
+    const { houses, rejectedRows } = buildHouses([{ id: "a", fileName: "a", rows }], []);
+    expect(houses).toHaveLength(2);
+    expect(rejectedRows).toEqual([expect.objectContaining({ rowNumber: 2, reason: expect.stringContaining("more values than") })]);
+    expect(file.headings).not.toContain(Object.keys(file.rows[1]).at(-1));
+  });
+  test("a file with far too many columns is stopped", () => {
+    expect(message(`${HEAD},${Array.from({ length: 200 }, (_, i) => `c${i}`).join()}\n${GOOD}`)).toContain("columns");
   });
   test("a quote that never closes would swallow the rows after it", () => {
     expect(message(`${HEAD}\n"1 Oak St,Dallas,TX,200000,1500\n2 Oak St,Dallas,TX,200000,1500`)).toMatch(/^Row 1 has a quote/);
@@ -135,7 +144,7 @@ describe("odd cities", () => {
 
 describe("odd numbers, ZIPs and dates", () => {
   test.each([
-    ["1,2,3", null], ["$-5", -5], ["200k", null], ["1e6", null], ["200000-210000", null], ["1575 SF", 1575], ["1,575 Square Feet", 1575],
+    ["1,2,3", null], ["$-5", -5], ["200k", 200000], ["$475K", 475000], ["$1.2M", null], ["1e6", null], ["200000-210000", null], ["1575 SF", 1575], ["1,575 Square Feet", 1575],
     ["$ 200,000 USD", 200000],
   ])("%s reads as %s", (raw, value) => expect(cleanNumber(raw)).toBe(value));
   test.each([["75201.0", "75201"], ["752019363", "75201"], ["7520.0", null], ["7520I", null]])("ZIP %s reads as %s", (raw, zip) =>
@@ -149,10 +158,10 @@ describe("odd numbers, ZIPs and dates", () => {
   });
 
   test("text we cannot read is shown to the person, not hidden", () => {
-    const house = one({ list_price: "200k" });
+    const house = one({ list_price: "1.2M" });
     expect(house.questions[0]).toMatchObject({ reason: "missing" });
-    expect(house.questions[0].why).toContain('"200k"');
-    expect(house.changes).toContainEqual(expect.objectContaining({ field: "list_price", from: "200k", to: null }));
+    expect(house.questions[0].why).toContain('"1.2M"');
+    expect(house.changes).toContainEqual(expect.objectContaining({ field: "list_price", from: "1.2M", to: null }));
   });
   test("a date we cannot read leaves a note", () => {
     const house = one({ listed_date: "3/4/2026" });
@@ -170,5 +179,26 @@ describe("odd numbers, ZIPs and dates", () => {
   test("a three-way tie is blank", () => {
     const [house] = buildHouses([file([{ beds: "2" }, { beds: "3" }, { beds: "4" }])], []).houses;
     expect(house.flags).toEqual(["Beds left blank: rows say 2 and 3 and 4"]);
+  });
+});
+
+describe("a full address in one box", () => {
+  const blank = { city: "", state: "", zip: "" };
+  const split = (address: string, rest = blank) => buildHouses([file([{ address, ...rest }])], []);
+  test("is split when city, state and ZIP are all blank", () => {
+    const [house] = split("1702 Cedar Ridge Rd, Jacksonville, FL 32207").houses;
+    expect(house).toMatchObject({ address: "1702 Cedar Ridge Rd", city: "Jacksonville", state: "FL", values: { zip: "32207" } });
+    expect(house.changes).toContainEqual(expect.objectContaining({ field: "city", from: "", to: "Jacksonville", why: expect.stringContaining("full address") }));
+  });
+  test("keeps the unit, and works without a ZIP", () => {
+    expect(split("12 Elm St, Apt 4, Fort Worth, Texas").houses[0]).toMatchObject({ address: "12 Elm St Unit 4", city: "Fort Worth", state: "TX" });
+  });
+  test("joins the same house written the usual way", () => {
+    const both = buildHouses([file([{}, { address: "10 Oak St, Dallas, TX 75201", ...blank }])], []);
+    expect(both.houses.map((house) => house.rowIds.length)).toEqual([2]);
+  });
+  test("is left alone when any of the three is filled, or the end is not a state", () => {
+    expect(split("12 Elm St, Dallas, TX 75201", { ...blank, city: "Dallas" }).houses).toHaveLength(0);
+    expect(split("12 Elm St, Dallas, Nowhere").houses).toHaveLength(0);
   });
 });

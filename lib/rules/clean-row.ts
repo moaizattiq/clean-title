@@ -1,6 +1,6 @@
 import {
   PRICE_RANGE, SIZE_RANGE, addressKey, addressLabel, cityLabel, cleanCity, cleanDate, cleanNumber, cleanState,
-  cleanText, cleanZip, fixCity, isBetween, isBlank, isUsableAddress, type CityFix, type DateOrder,
+  cleanText, cleanZip, fixCity, isBetween, isBlank, isUsableAddress, splitFullAddress, type CityFix, type DateOrder,
 } from "./clean";
 import type { Change, Field, HouseField, HouseValues, RejectedRow, RuleId, SourceRow } from "./types";
 
@@ -34,11 +34,21 @@ export type RowContext = {
   pickedCities: Map<string, { city: string; rowIds: string[] }>;
 };
 
+/** When city, state and ZIP are all blank, they may be typed at the end of the address. */
+export function withFullAddressSplit(row: SourceRow): SourceRow {
+  const { address = "", city = "", state = "", zip = "" } = row.values;
+  const parts = [city, state, zip].every(isBlank) ? splitFullAddress(address) : null;
+  return parts ? { ...row, values: { ...row.values, ...parts } } : row;
+}
+
 /** Cleans one row on its own (rules 2, 3, 4, 7, 10 and 12). */
-export function cleanRow(row: SourceRow, { dateOrders, knownCities, pickedCities }: RowContext): CleanRow | RejectedRow {
+export function cleanRow(original: SourceRow, { dateOrders, knownCities, pickedCities }: RowContext): CleanRow | RejectedRow {
+  const row = withFullAddressSplit(original);
+  const wasSplit = row !== original;
   const raw = (field: Field) => (row.values[field] ?? "").trim();
   const reject = (reason: string) => ({ rowId: row.id, rowNumber: row.rowNumber, reason });
 
+  if (row.broken) return reject('This row has more values than the file has headings. Look for a comma that needs quotes, as in "144,000"');
   // Rule 12: without these we cannot tell which house it is.
   if (!isUsableAddress(raw("address"))) return reject("No usable street address");
   const state = cleanState(raw("state"));
@@ -49,8 +59,9 @@ export function cleanRow(row: SourceRow, { dateOrders, knownCities, pickedCities
   const fixes: RowFix[] = [];
   // `from` is the untouched original, so even removed spaces show up in the history.
   const fix = (field: HouseField | "address" | "city" | "state", to: string, rule: RuleId, why: string) => {
-    const from = row.values[field] ?? "";
-    if (from !== to) fixes.push({ field, from, to, rule, why });
+    const from = original.values[field] ?? "";
+    const isFromAddress = wasSplit && ["address", "city", "state", "zip"].includes(field);
+    if (from !== to) fixes.push({ field, from, to, rule, why: isFromAddress ? `Split from the full address. ${why}` : why });
   };
   const leaveOut = (field: HouseField, rule: RuleId, why: string) => {
     if (!isBlank(raw(field))) fixes.push({ field, from: row.values[field]!, to: null, rule, why });
@@ -79,7 +90,7 @@ export function cleanRow(row: SourceRow, { dateOrders, knownCities, pickedCities
       return null;
     }
     if (Number.isNaN(Number(raw(field)))) {
-      fix(field, String(value), "format", "Same number, without the extra symbols");
+      fix(field, String(value), "format", "Same number, written as plain digits");
     }
     return value;
   };

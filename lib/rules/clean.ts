@@ -59,6 +59,13 @@ export function isUsableAddress(raw: string): boolean {
   return /^\d/.test(number) && street.some((word) => /[a-z0-9]/.test(word));
 }
 
+/** Splits "12 Oak St, Dallas, TX 75201". Returns null unless it ends in a city and a state we know. */
+export function splitFullAddress(raw: string) {
+  const parts = tidy(raw).match(/^(.+),\s*([^,]+),\s*([a-z. ]+?)\s*(\d{5}(?:-\d{4})?)?$/i);
+  if (!parts || !cleanState(parts[3])) return null;
+  return { address: parts[1], city: parts[2].trim(), state: parts[3], zip: parts[4] ?? "" };
+}
+
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 // ---------- State and city (rules 2 and 3) ----------
@@ -74,12 +81,19 @@ const STATE_NAMES: Record<string, string> = {
   "south carolina": "SC", "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT", vermont: "VT",
   virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI", wyoming: "WY",
 };
+/** Common short forms. Each has only one meaning. */
+const STATE_SHORT: Record<string, string> = {
+  ala: "AL", ariz: "AZ", ark: "AR", cal: "CA", calif: "CA", colo: "CO", conn: "CT", del: "DE", fla: "FL", ill: "IL",
+  ind: "IN", kan: "KS", kans: "KS", mass: "MA", mich: "MI", minn: "MN", miss: "MS", mont: "MT", neb: "NE", nebr: "NE",
+  nev: "NV", okla: "OK", ore: "OR", penn: "PA", penna: "PA", tenn: "TN", tex: "TX", wash: "WA", "w va": "WV",
+  wis: "WI", wisc: "WI", wyo: "WY",
+};
 const STATE_CODES = new Set(Object.values(STATE_NAMES));
 
 export function cleanState(raw: string): string | null {
   const text = tidy(raw.replace(/\./g, ""));
   const code = text.toUpperCase();
-  return STATE_CODES.has(code) ? code : (lookUp(STATE_NAMES, text.toLowerCase()) ?? null);
+  return STATE_CODES.has(code) ? code : (lookUp(STATE_NAMES, text.toLowerCase()) ?? lookUp(STATE_SHORT, text.toLowerCase()) ?? null);
 }
 
 const CITY_WORDS: Record<string, string> = { ft: "fort", mt: "mount", saint: "st" };
@@ -150,11 +164,12 @@ export function cleanZip(raw: string, state: string): Zip {
 
 // ---------- Numbers (rules 2 and 7) ----------
 
-/** Reads "$144,000.0" and "1,575 sqft". Returns null when it is not clearly one number. */
+/** Reads "$144,000.0", "1,575 sqft" and "$475k". Returns null when it is not clearly one number. */
 export function cleanNumber(raw: string): number | null {
   const text = raw.trim().toLowerCase().replace(/^\$\s*/, "").replace(/\s*(sq\.?\s*ft\.?|sq(?:uare|\.)?\s*feet|sf|usd)$/, "");
-  if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(text)) return null;
-  return Number(text.replace(/,/g, ""));
+  const parts = text.match(/^(-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)(k?)$/);
+  if (!parts) return null;
+  return Math.round(Number(parts[1].replace(/,/g, "")) * (parts[2] ? 1000 : 1) * 100) / 100;
 }
 
 export const PRICE_RANGE = { low: 10_000, high: 5_000_000 };

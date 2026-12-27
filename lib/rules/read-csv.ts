@@ -3,6 +3,7 @@ import { FIELDS, REQUIRED_FIELDS, type Field } from "./types";
 
 export const MAX_ROWS = 5_000;
 export const MAX_BYTES = 1_000_000;
+const MAX_COLUMNS = 100;
 
 /** Which of our fields each heading in the file stands for. */
 export type ColumnMatches = Record<string, Field>;
@@ -64,6 +65,11 @@ function findSeparator(text: string): string {
   return [",", ";", "\t", "|"].reduce((best, next) => (pieces(next) > pieces(best) ? next : best));
 }
 
+/** Where a row keeps the values it had beyond the last heading. */
+const EXTRA = "(extra values)";
+/** Extra values mean the columns have shifted, often because of a price like 144,000 without quotes. */
+export const isBroken = (row: RawRow) => Object.hasOwn(row, EXTRA);
+
 /** Reads a CSV file. Rows keep their original headings and text, and nothing is cleaned here. */
 export function readCsv(original: string): ReadResult {
   const stop = (message: string): ReadResult => ({ ok: false, message });
@@ -81,16 +87,16 @@ export function readCsv(original: string): ReadResult {
   if (data.length === 0) return stop("This file has headings but no rows.");
   if (data.length > MAX_ROWS) return stop(`This file has ${data.length} rows. The limit is ${MAX_ROWS}.`);
 
-  // Extra values mean the columns have shifted, often because of a price like 144,000 without quotes.
-  const shifted = data.findIndex((row) => (row as unknown as { __parsed_extra?: string[] }).__parsed_extra?.some((value) => value.trim() !== ""));
-  if (shifted >= 0) {
-    return stop(`Row ${shifted + 1} has more values than there are headings. Check it for a comma that needs quotes, as in "144,000".`);
-  }
+  if ((meta.fields ?? []).length > MAX_COLUMNS) return stop(`This file has more than ${MAX_COLUMNS} columns.`);
 
   const cell = (row: RawRow, heading: string) => (Object.hasOwn(row, heading) ? row[heading] : "");
   // A comma at the end of every line makes a last column with no name and no values. It is dropped.
   const headings = (meta.fields ?? []).filter((heading) => heading.trim() !== "" || data.some((row) => cell(row, heading).trim() !== ""));
-  const rows = data.map((row) => Object.fromEntries(headings.map((heading) => [heading, cell(row, heading)])));
+  const rows = data.map((row) => {
+    const { __parsed_extra: extra = [] } = row as unknown as { __parsed_extra?: string[] };
+    const cells = headings.map((heading) => [heading, cell(row, heading)]);
+    return Object.fromEntries(extra.some((value) => value.trim() !== "") ? [...cells, [EXTRA, extra.join(",")]] : cells);
+  });
   const matches = matchHeadings(headings);
   const unknown = headings.filter((heading) => !Object.hasOwn(matches, heading));
   const missing = REQUIRED_FIELDS.filter((field) => !Object.values(matches).includes(field));

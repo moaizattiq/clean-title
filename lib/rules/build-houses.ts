@@ -1,5 +1,5 @@
 import { cleanCity, cleanState, isRealCity, learnDateOrders } from "./clean";
-import { cleanRow, type CleanRow } from "./clean-row";
+import { cleanRow, withFullAddressSplit, type CleanRow } from "./clean-row";
 import { addRows, applyDecision, describeHouse, newHouse, type HouseSoFar } from "./one-house";
 import type { CoreField, Decision, House, ImportInput, RejectedRow, Result, Stats } from "./types";
 
@@ -66,7 +66,7 @@ function readFiles(imports: ImportInput[], decisions: Decision[]) {
 function findRealCities(file: ImportInput, houses: Map<string, HouseSoFar>): Map<string, Set<string>> {
   const known = new Map<string, Set<string>>();
   const saved = [...houses.values()].map(({ rows: [row] }) => row);
-  for (const place of [...saved, ...file.rows.map((row) => row.values)]) {
+  for (const place of [...saved, ...file.rows.map((row) => withFullAddressSplit(row).values)]) {
     const state = cleanState(place.state ?? "");
     const city = cleanCity(place.city ?? "");
     if (!state || !city || !isRealCity(city, state)) continue;

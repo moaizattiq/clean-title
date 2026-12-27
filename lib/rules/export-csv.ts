@@ -2,9 +2,10 @@ import Papa from "papaparse";
 import { FIELD_NAMES } from "./build-houses";
 import type { House } from "./types";
 
-/** `escapeFormulae` stops a spreadsheet from running a cell that starts with =, +, - or @. */
+/** Stops a spreadsheet from running a cell that starts like a formula. */
+const FORMULA = /^[=+\-@\t\r]/;
 const toCsv = (rows: Record<string, unknown>[], columns: string[]) =>
-  Papa.unparse(rows, { columns, escapeFormulae: true }) + "\r\n";
+  Papa.unparse(rows, { columns, escapeFormulae: FORMULA }) + "\r\n";
 
 const VALUE_COLUMNS = [
   "zip", "property_type", "beds", "baths", "sqft", "year_built", "lot_sqft", "list_price", "arv_estimate",
