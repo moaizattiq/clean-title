@@ -6,12 +6,15 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
+import { MAX_BYTES } from "@/lib/rules/read-csv";
 import type { Field } from "@/lib/rules/types";
 import { requireUser } from "@/lib/server/session";
-import { acceptImport, cancelImport, saveDecision, saveImport } from "@/lib/server/workspace";
+import {
+  acceptImport, cancelImport, confirmColumns, plainText, saveDecision, saveImport, undoImport,
+} from "@/lib/server/workspace";
 
-/** Null means it worked. */
-export type FormState = { message: string } | null;
+/** Null means it worked. `importId` is the first import when the same file comes twice. */
+export type FormState = { message: string; importId?: string } | null;
 
 const SAMPLES = { sample: "messy-properties.csv", "week-2": "week-2.csv" };
 
@@ -20,23 +23,41 @@ export async function importSampleAction(_: FormState, form: FormData): Promise<
   const user = await requireUser();
   const fileName = SAMPLES[z.enum(["sample", "week-2"]).parse(form.get("which") ?? "sample")];
   const text = await readFile(path.join(process.cwd(), "public/samples", fileName), "utf8");
-  const saved = await saveImport(getDb(), user, fileName, text);
-  if (!saved.ok) return { message: saved.message };
-  redirect(`/imports/${saved.id}`);
+  return openImport(await saveImport(getDb(), user, fileName, text));
 }
 
 /** The form sends one CSV as "file". Goes to the column check if needed, otherwise to the result. */
 export async function uploadAction(_: FormState, form: FormData): Promise<FormState> {
-  await requireUser();
-  void form;
-  return { message: "Uploads are not built yet." };
+  const user = await requireUser();
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.name) return { message: "Choose a CSV file first." };
+  const fileName = plainText(file.name, 200);
+  if (!/\.csv$/i.test(file.name)) return { message: `Only CSV files work here. This one is called "${fileName}".` };
+  if (file.size === 0) return { message: "This file is empty." };
+  if (file.size > MAX_BYTES) return { message: "This file is over the 1 MB limit." };
+  return openImport(await saveImport(getDb(), user, fileName, decode(await file.arrayBuffer())));
+}
+
+/** Older versions of Excel save CSV files in Windows-1252 instead of UTF-8. */
+function decode(bytes: ArrayBuffer) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+function openImport(saved: Awaited<ReturnType<typeof saveImport>>): FormState {
+  if (!saved.ok) return { message: saved.message, importId: saved.importId };
+  redirect(saved.status === "matching" ? `/imports/${saved.id}/columns` : `/imports/${saved.id}`);
 }
 
 /** Saves the checked headings, then shows the result. Null means "do not use this column". */
 export async function confirmColumnsAction(id: string, matches: Record<string, Field | null>): Promise<FormState> {
-  await requireUser();
-  void [id, matches];
-  return { message: "The column check is not built yet." };
+  const user = await requireUser();
+  const saved = await confirmColumns(getDb(), user.id, importId.parse(id), matches);
+  if (!saved.ok) return { message: saved.message };
+  redirect(`/imports/${id}`);
 }
 
 const importId = z.uuid();
@@ -55,9 +76,9 @@ export async function cancelImportAction(id: string) {
 
 /** Takes an accepted file back out of the list. */
 export async function undoImportAction(id: string): Promise<FormState> {
-  await requireUser();
-  importId.parse(id);
-  return { message: "Undo is not built yet." };
+  const user = await requireUser();
+  await undoImport(getDb(), user.id, importId.parse(id));
+  redirect("/imports");
 }
 
 const house = { houseKey: z.string().min(1).max(300), rowIds: z.array(z.uuid()).min(1).max(5000) };
