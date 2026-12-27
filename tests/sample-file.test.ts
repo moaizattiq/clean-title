@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { buildHouses } from "@/lib/rules/build-houses";
-import { readCsv } from "@/lib/rules/read-csv";
+import { applyMatches, readCsv } from "@/lib/rules/read-csv";
 
 const csv = readFileSync("public/samples/messy-properties.csv", "utf8");
 const parsed = readCsv(csv);
 if (!parsed.ok) throw new Error(parsed.message);
-const rows = parsed.rows.map((values, i) => ({ id: `r${i + 1}`, rowNumber: i + 1, values }));
+const rows = parsed.rows.map((row, i) => ({
+  id: `r${i + 1}`, rowNumber: i + 1, values: applyMatches(row, parsed.matches),
+}));
 const { houses, stats, rejectedRows } = buildHouses([{ id: "sample", fileName: "sample", rows }], []);
 const house = (address: string) => houses.find((h) => h.address === address)!;
 
