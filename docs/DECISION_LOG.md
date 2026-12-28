@@ -4,7 +4,7 @@ Started Sunday, December 27, 2026, about 2:00 PM Central. These are the five tha
 
 ## The user and the problem, in my own words
 
-_Moaiz writes this._
+This is for anyone working at a real estate company who gets property listings from many different places, such as different brokers and other partners. The same house can show up on different listings and be slightly different, for example in price. This could lead to many problems, because the agent or the investor could make a bad decision on a bad number, or be wrong about details of the house, such as the number of bedrooms or the square footage. In our system, you can upload a file, answer a few questions, and then trust the list that comes out.
 
 ## Five decisions I made
 
