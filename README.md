@@ -62,5 +62,6 @@ npm run test:e2e   # the full flow in a real browser, on the live site, at deskt
 - `db`: tables and migrations
 - `app`, `components`: the screens
 - `docs`: the plan, [decision log](docs/DECISION_LOG.md), [AI log](docs/AI_LOG.md), [blind test](docs/BLIND_TEST.md) and [tests on real data](docs/DATA_TESTS.md)
+- [`ai-history`](ai-history/README.md): the exported history of every AI tool used
 
 City names come from the US Census 2026 place file (`python3 scripts/build_places.py`).
