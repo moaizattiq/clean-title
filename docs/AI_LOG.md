@@ -16,7 +16,7 @@
 
 ## Where the AI was wrong
 
-We caught 18 mistakes. All of them are in [AI_MISTAKES.md](AI_MISTAKES.md). These four taught me the most:
+We caught 19 mistakes. The last one turned up while recording the video, so the video still shows 18. All of them are in [AI_MISTAKES.md](AI_MISTAKES.md). These four taught me the most:
 
 | What it did | How we caught it | What changed |
 | --- | --- | --- |

@@ -1,7 +1,6 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { NAME_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
@@ -9,7 +8,6 @@ type Auth = ReturnType<typeof createBrowserClient>["auth"];
 
 /** Signs in from the browser, because Supabase limits demo sign-ins by the visitor's own address. */
 function useSignIn() {
-  const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +23,9 @@ function useSignIn() {
       return setMessage(problem);
     }
     document.cookie = `${NAME_COOKIE}=${encodeURIComponent(name)}; path=/; max-age=31536000; samesite=lax`;
-    router.push("/imports");
+    // A full page load on purpose. After a sign-out the router still holds "/imports goes to /", and would bounce between the two.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/imports");
   }
 
   return { message, busy, signIn };
