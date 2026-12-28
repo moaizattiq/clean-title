@@ -1,0 +1,24 @@
+# Every AI mistake we caught
+
+The full list behind the one-page [AI log](AI_LOG.md), in the order we found them.
+
+| # | What it said | How it was caught | What changed |
+| --- | --- | --- | --- |
+| 1 | An AI-written search summary said a New Western agent job posting lists working out ARV and repair costs as part of the job. | Claude Code opened all three agent postings in the results and searched for the words. None of them says it. | Dropped the claim. Sources get opened before they are quoted. |
+| 2 | Claude Code's address rule only covered the six street endings in the seed file. It treated "135th Street" and "135 Street" as different streets. | Moaiz asked for a test on real public data. On 1,788 real New York City homes the rule found only 73.9%. | Proposed a new rule. It scored 93.4% on those homes and 93.8% on 1,689 homes we had not looked at. |
+| 3 | Claude Code's plan said "a tie is left blank" for every small conflict. That would have erased the listing date on all 30 houses with more than one row. | Both Opus reviewers ran the rule on the sample file. Claude Code then checked it and got the same 30. | Listing date now comes from the newest row. |
+| 4 | Claude Code's plan let a later file replace a price a person had picked, if it was within 20%. | Both Opus reviewers gave an example: pick $341,000, next file says $345,000. | A person's price never changes without asking. |
+| 5 | Claude Code's city typo rule could change one real city into another, such as Justin, TX into Austin, TX. | All three reviewers raised it. | Real cities on the US Census list are never changed. |
+| 6 | Claude Code called the plan reviews "blind". One Opus reviewer reported that its session had opened with excerpts of our earlier planning answers. | The reviewer said so in its report. | We treat the two Opus reviews as independent, not fully blind. |
+| 7 | Claude Code's first version of the rules removed spaces around 9 city names without logging the change. That breaks our promise that every change is explained. | The sample-file test expected 66 city fixes and got 57. | The original text is now always compared, and a new test covers it. |
+| 8 | Claude Code replaced the project's settings file and switched off the styling tool by accident. | A warning in the build output. | The setting is back, and the built styles were checked. |
+| 9 | Claude Code's first review screen gave a junk price of $9,999,999 the big green button, which nudged people toward the wrong answer. | Clicking through the app in a browser. | Junk values now get a plain "Use anyway" button, and houses with a real choice come first. |
+| 10 | Claude Code's address rule read "12 Stephens" as "12, unit phens", and joined "100 North St" with "100 N St". | The rules agent tried odd addresses against the first version. | Both are fixed and have tests. |
+| 11 | The rules agent's code read an old file differently after a person picked a city. | A throwaway test with random data. | A later choice no longer changes how earlier files were read, and a test covers it. |
+| 12 | The server agent's code compared two times that could be the same millisecond, so a test failed at random. | An unrelated test failed once in a while. | It compares row ids now. 25 repeat runs passed. |
+| 13 | Claude Code removed spaces around numbers without logging it, the same slip as mistake 7. | GPT-6-Luna's review of the rules code. | Fixed with a test. |
+| 14 | The import page said "3 houses will wait" for the week 2 file. Only 1 would, and the file answered 2 others. The screens agent and the rules agent each did their part right, but not together. | Claude Code checked the sentence against the real numbers while clicking through. | The page now counts from the real before and after. |
+| 15 | A price typed as $144,000 without quotes could shift a row and give a house "1500 beds" when the value left over was blank. | A made-up broker file uploaded in the browser. | The row is rejected with the reason, and a test covers it. |
+| 16 | Claude Code's redesign made new pages open slightly scrolled down, and cropped the house picture on wide screens. | Pictures of every screen at desktop and phone size. | Both are fixed, and every screen passed an automated accessibility check. |
+| 17 | The plan promised a link to the first import when the same file comes twice. Claude Code built only the message, and the tests checked only the message. | The last full test on the live site. | The link is there, and the browser test checks it. |
+| 18 | Claude Code said commits would keep Moaiz's personal email private. That was true for its own commits, but the merge commits GitHub made carry the public email from Moaiz's GitHub profile. | A search for private details before publishing the AI history. | Moaiz was told. The address was already public on the profile. |

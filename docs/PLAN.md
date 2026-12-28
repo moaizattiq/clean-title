@@ -167,7 +167,7 @@ Each branch becomes a pull request that must pass tests. I merge rules first, th
 | 1. Accounts and thin version live | 60 min | Sample → one decision → refresh → export works on the public link |
 | 2. Agents build in parallel | 45 min | Three pull requests pass their tests |
 | 3. Join and fix | 45 min | The full flow works on the live site |
-| 4. Moaiz tests it and learns every rule | 45 min | He can explain each group of rules without notes |
+| 4. Moaiz tests it and learns every rule | 45 min | Moaiz can explain each group of rules without notes |
 | 5. Phone, polish, motion | 45 min | Works at 375 px and with motion off |
 | 6. Blind test and fixes | 30 min | Scores and mistakes are in the AI log |
 | 7. README, logs, AI history | 30 min | A stranger can follow the README |

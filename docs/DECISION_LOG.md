@@ -1,98 +1,42 @@
 # Decision Log
 
-Started: Sunday, December 27, 2026, about 2:00 PM Central. Due: Monday, December 28, about 2:00 PM Central.
-
-Status words: **Decided** means Moaiz chose it. **Proposed** means the AI suggested it and Moaiz has not chosen yet.
+Started Sunday, December 27, 2026, about 2:00 PM Central. These are the five that mattered most. All 24 are in [ALL_DECISIONS.md](ALL_DECISIONS.md), and the numbers are in [DATA_TESTS.md](DATA_TESTS.md).
 
 ## The user and the problem, in my own words
 
-_Moaiz writes this after picking the product._
+_Moaiz writes this._
 
-## Decisions
+## Five decisions I made
 
-| # | Status | Decision | Options | Why |
-| --- | --- | --- | --- | --- |
-| 1 | Decided | Track 3, Messy Property Data | Track 1, Track 2, Track 3 | Closest to import work I have done. The seed file has traps that test judgment. |
-| 2 | Decided | Build the "import gate": every house ends up ready or waiting on a person | Import gate, source report card, AI fix helper | Covers the whole floor in one flow and I can explain every rule. |
-| 3 | Decided | Two rows are the same house when street address, city and state match after cleanup | id column, exact text, same specs, cleaned address | See the numbers below. |
-| 4 | Changed after review | A missing price or size holds a house back. A missing ZIP, beds or baths goes through with a flag | Hold for any gap (52 houses), hold for price, size and ZIP (35), hold for price and size (15) | The brief says a missing ZIP is not the same as a $12 price. A blank is honest; a wrong price changes the deal. |
-| 5 | Decided | When sources disagree on price, a person picks | County wins, newest wins, most common wins, person picks | At 4347 Ash Ave the county row has a different price and an impossible 45,000 sq ft, so no source is always right. |
-| 6 | Decided | Save original rows and human decisions; work out the rest | Edit rows in place, save every version | Every change can be explained, and good data is never overwritten. |
-| 7 | Decided | Vercel with Supabase, plus a daily job to keep it awake | Neon, Supabase without the job | Moaiz prefers Supabase, which also gives us login. Its free plan pauses projects with low activity over 7 days, so we added the job. The AI had recommended Neon. |
-| 8 | Decided | Treat "135th St" and "135 St" as the same street, and add more street endings | Keep the six endings in the seed file | It raised correct matches from 73.5% to 93.8% on a fresh set of New York City homes. |
-| 9 | Decided | Test on real public lists outside the app, and publish totals only | Load real homes into the app, skip real data | A real score without putting real homes in a public demo. |
-| 10 | Changed after review | One-click demo plus one shared login; both ask for a name | Email sign-up, demo only, secret links | History needs a name. Skipping sign-up saves time, and reviewers can still switch devices. |
-| 11 | Decided | Quality number = houses ready on arrival ÷ all houses, with "fully complete" beside it | Share of good cells, weighted score | One sentence explains it, and the second number keeps blanks visible. |
-| 12 | Changed after review | A later file changes a price by itself only if no person decided it, its date is newer, and it is within 20% of the first accepted price | Newest upload wins, always ask | Old files cannot beat newer prices, and small drops cannot add up unseen. |
-| 13 | Decided | A price a person turned down cannot come back by itself, and they are told | Newest wins, ask again | A file should not quietly undo a person. |
-| 14 | Decided | AI only suggests column names, and a person confirms | AI decides, no AI | A wrong column match would damage every row. |
-| 15 | Changed after review | Fix one-letter city typos but never change a real city; check that a ZIP fits its state; most common value for small conflicts | A 3-times-as-common rule, ask every time | The first version could have turned Justin, TX into Austin, TX. |
-| 16 | Decided | Lot map plus before-and-after, with lots of motion | Dashboard, document style | Each house is visible, and progress is easy to see. |
-| 17 | Decided | A price above ARV asks a person | Treat it as wrong, only warn, drop the check | ARV is an estimate, not a fact. |
-| 18 | Decided | Show each source's change since its last file, and ship a week 2 sample | One-file table | The brief asks if a source is getting better or worse. |
-| 19 | Decided | Get one thin version live first, then use agents. Motion comes last | Agents from the start, no agents | A finished simple flow beats separate parts that do not join. |
-| 20 | Decided | Read "$475k" as 475,000 and "Mich." as Michigan | Only the states, neither | Each has one meaning, and each change is logged. |
-| 21 | Decided | A row with shifted columns is rejected and listed, and the rest of the file loads | Stop the whole file | One bad row should not block 200 good ones. |
-| 22 | Decided | A size or ZIP a person turned down cannot come back by itself either | Only prices | One rule for all three is easier to explain. |
-| 23 | Decided | Split a full address typed in one box when city, state and ZIP are all blank | Reject the row | It saves real rows, and it only happens when nothing else could be meant. |
-| 24 | Changed after review | Redesign the screens as a town seen from above, with road signs for scores and cities | Keep the plain version | Moaiz asked for a better look and gave the AI free choice. Each lot is a real house, its roof shows the house type, and an orange sign means a person is needed. |
-
-## Facts we measured in the seed file
-
-- 187 rows. After cleaning up addresses, 120 houses: 30 appear more than once, 90 appear once.
-- Matching on `id` gives 91. 20 ids are used for more than one house; P081 is used for five.
-- Matching on exact address text gives 153, because "Lane" and "Ln" look different.
-- Matching on same city, type, year built, lot size, ARV and rent gives 30. That would erase 90 houses.
-- 10 rows have a junk price ($12, $1,200 or $9,999,999). 5 have a good price on a duplicate row.
-- 16 rows have missing or impossible square footage (blank, 120 or 45,000). 9 have a good value on a duplicate row.
-- 27 rows have a missing or 4-digit ZIP. 7 have a good ZIP on a duplicate row.
-- 3 houses have sources that disagree on a believable price.
-- Dates with dashes that end in the year are day first: 25 have a first number over 12, none have a second number over 12. Dates with slashes that end in the year are month first: 19 have a second number over 12, none have a first number over 12.
-
-## Test on real data
-
-One-family home sales from the NYC sales list, checked against the city's separate tax-lot list (PLUTO). Both carry the official lot number, so we know the right answer. Sample: 1,860 sales covering 1,788 lots.
-
-We found the gap on the first set of homes, so we ran the same rules again on a second set we had not looked at (1,760 sales, 1,689 lots found on both lists).
-
-| Address rule | Right lot, first set | Right lot, fresh set |
-| --- | --- | --- |
-| Exact text | 69.7% | 70.2% |
-| Six street endings from the seed file | 73.9% | 73.5% |
-| Plus more endings and directions | 74.1% | 74.3% |
-| Plus "135th" = "135" | 93.4% | 93.8% |
-
-No address matched a wrong lot on the other list, in either set. In the fresh set, one address in the sales list belongs to two different lots, so our rule would wrongly join those two.
-
-Many of the misses we looked at are missing endings ("123 Herzl"), missing Queens dashes ("8419" for "84-19"), or a different address on each list. We leave those alone instead of guessing. 810 of the 1,860 sales in the first set have a price of $0. The city says that means ownership changed without cash, such as parent to child, so $0 is not always a typo.
-
-### Irving, Texas
-
-Home permits from the City of Irving (15,481 rows, February 2022 on) checked against the city's official address list (114,724 addresses). Moaiz asked for this one because the job is in Irving.
-
-- Our rule found 10,706 of 11,291 different permit addresses on the official list, or 94.8%. Exact text found 93.7%.
-- Where both lists had a ZIP for a matched address, they agreed on 14,740 of 14,753 permits.
-- "135th" = "135" made no difference here. It matters in New York City.
-- The two lists share no ID, so this shows whether an address was found, not whether the match is proven right. The ZIP check is our second check.
-- Some misses are apartments with a unit number ("Trl 52"). Units stay part of the address, so two apartments are never joined.
-- Permit square feet is 0 or blank on 5,799 rows, so we do not use it as the size of the house.
+1. **Decision (product):** Every house ends up ready or waiting for a person. **Options:** import gate, source report card, AI fix helper. **Why:** It covers the whole job in one flow, and I can explain every rule in it.
+2. **Decision (product):** When sources disagree on a price, a person picks. **Options:** county wins, newest wins, most common wins, a person picks. **Why:** At 4347 Ash Ave the county row has a different price and also an impossible 45,000 sq ft. No source is always right.
+3. **Decision (technical):** Two rows are the same house when the cleaned-up address, city and state match. **Options:** the id column, exact text, same specs, cleaned-up address. **Why:** 20 ids are shared by different houses, and exact text sees "Lane" and "Ln" as two homes. On real New York City sales it found the right lot 93.8% of the time.
+4. **Decision (technical):** Keep the original rows and the person's decisions, and work out the clean list from them each time. **Options:** edit rows in place, save every version. **Why:** Every value can be explained, an import can be undone, and nothing good is overwritten.
+5. **Decision (hosting):** Vercel with Supabase, plus a daily job that keeps the database awake. **Options:** Neon, or Supabase without the job. **Why:** Supabase gives me a database and a login together. Its free plan pauses quiet projects after a week, which could break the link before someone reviews it.
 
 ## Assumptions
 
-- The same street address, city and state means the same house. The seed file has no unit numbers. A new file with apartments would need a unit rule.
+- **The same address, city and state is the same house.** Unit numbers count as part of the address, so two apartments are not joined. If a file leaves units out, different apartments could be joined, and the rule would need to ask.
+- **A price from $10,000 to $5,000,000 and a size from 300 to 20,000 sq ft is believable.** For land or luxury homes these limits must change.
+- **One data manager works on one list.** A team would need shared workspaces and roles.
 
 ## What I cut
 
-_Filled in as we go._
+Sign-up and password reset, Excel files, teams, street maps, rules you can edit in the app, and AI making data decisions. None of them helps answer the main question: can I trust this list? Cutting them left time to test the rules.
 
 ## What broke
 
-_Filled in as we go._
+- **The first database link was refused.** A small check script showed that the app reached the database but the password was wrong. I entered it again, and the check passed.
+- **A broken row gave a house 1,500 beds.** I found it by uploading a made-up broker file. A price typed as $144,000 without quotes had pushed every column over by one. That row is now rejected with a reason, and a test covers it.
+- **The redesign opened pages slightly scrolled down.** Pictures of every screen showed it, and it is fixed.
+- **The same file sent twice showed a message without the promised link.** The last full test on the live site found it. The link is there now.
 
 ## Hosting and cost
 
-_Filled in after deploy._
+Vercel runs the app and Supabase holds the PostgreSQL database and login, both on the US west coast. Both are on free plans, so it costs $0 a month at this scale. The AI helper is pay per use, with a $5 cap on its key. Paid plans start at $20 a month for Vercel and $25 for Supabase.
+
+**If 1,000 people use it tomorrow:** the AI column helper stops first. It has a limit of 200 uses a day, and after that people pick the columns from a menu. Next is the demo button: Supabase allows 30 new demos an hour from one network, so a big office could hit it. Space is fine at first. One full demo is about 0.12 MB of rows, so 1,000 demos use roughly 120 MB of the free 500 MB, plus indexes. I have not load tested it.
 
 ## If I had one more week
 
-_Filled in at the end._
+_Moaiz writes this._
