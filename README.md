@@ -4,6 +4,8 @@ An import gate for messy property files. It joins duplicate houses, fixes what i
 
 **Live:** https://clean-title.vercel.app
 
+**Video walkthrough (4:53):** https://www.youtube.com/watch?v=cn_eOpaoWCw
+
 Built for New Western's intern build challenge, Track 3 (Messy Property Data).
 
 ## Try it in two minutes
