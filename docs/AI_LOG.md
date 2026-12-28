@@ -35,7 +35,15 @@ We caught 18 mistakes. All of them are in [AI_MISTAKES.md](AI_MISTAKES.md). Thes
 
 ## What I did without AI
 
-_Moaiz writes this._
+AI generated the code. I made the product decisions.
+
+- **The project:** I decided which project to do, and I shaped the plan by answering a lot of questions before the agents started building.
+- **Testing on real data:** I asked the AI to test on real data, both in Irving and in New York City. We found real gaps in the rules we had at first, and made new rules from what we found.
+- **Reviews:** I had separate agents review the plan, and I read through their reviews and findings.
+- **The database:** AI recommended Neon. I chose Supabase. Both are Postgres, but I prefer Supabase for its features and how easy it is to use.
+- **A person's pick stays:** If a house has two prices and a person decides which one is right, a later list cannot change it, even if the wrong price shows up again.
+
+One thing I would not leave to AI alone is reviewing the code. I reviewed it myself.
 
 ## Full history
 
