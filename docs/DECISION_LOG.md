@@ -39,4 +39,8 @@ Vercel runs the app and Supabase holds the PostgreSQL database and login, both o
 
 ## If I had one more week
 
-_Moaiz writes this._
+1. **An engine that estimates the price of each house.** If a house is listed at $250,000 but the regular price is $150,000, it should be flagged. It works the other way too: if the regular price is $250,000 and it is listed at $150,000, that could be a good deal for the agent. This comes first because an odd price that still looks normal gets through today.
+2. **A workspace for a team.** Several people could review the same list together and see who made each change. That way a big real estate office could use it.
+3. **Excel and other file types.** Right now we only accept CSV files. This comes third because people can already save a list as CSV.
+
+After that, I would like to try an AI that researches good deals and shows them on their own page, so agents can find them more easily. It needs the price engine first.
